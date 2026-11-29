@@ -18,6 +18,7 @@
     "AreaEffectCloudMixin",
     "BlockPlaceMixin",
     "BrewingStandBlockEntityMixin",
+    "BrewingStandPotionSlotMixin",
     "CatEntityMixin",
     "CreeperMixin",
     "EntityMixin",

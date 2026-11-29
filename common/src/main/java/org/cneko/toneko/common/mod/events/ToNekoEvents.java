@@ -103,7 +103,6 @@ public class ToNekoEvents {
                 triggerNekoMourn(player);
             }
         });
-        CauldronScentHandler.registerCauldronInteractions();
         ServerLivingEntityEvents.ALLOW_DEATH.register((entity, source, amount) -> {
             if (entity instanceof ServerPlayer player) {
                 return NineLivesCharmItem.tryPreventDeath(player, source);
@@ -185,22 +184,8 @@ public class ToNekoEvents {
     public static void onPlayerJoin(ServerGamePacketListenerImpl serverPlayNetworkHandler, PacketSender sender, MinecraftServer server) {
         ServerPlayer player = serverPlayNetworkHandler.getPlayer();
 
-        // 猫猫手册：每个存档每人只自动发一次（标记随玩家数据持久化）。
-        // 新存档首次进服自动送；旧存档里领过的玩家不会每次进服都被塞一本，
-        // 手册丢了/放进箱子也不会再补发（避免无限刷书）。
         INeko nekoPlayer = (INeko) player;
-        if (!nekoPlayer.hasReceivedGuideBook()) {
-            ItemStack guideBook = GuideBookItem.createGuideBookStack();
-            // 未安装帕秋莉时 createGuideBookStack 返回空，此时不打标记，
-            // 以后装上手册模组进服仍能正常领到
-            if (!guideBook.isEmpty()) {
-                // 老存档里已经自己拿到手册的，只补标记、不重复发
-                if (!hasOurGuideBook(player)) {
-                    player.getInventory().add(guideBook);
-                }
-                nekoPlayer.setReceivedGuideBook(true);
-            }
-        }
+        giveGuideBookOnJoin(player, nekoPlayer);
 
         if(((INeko) player).isNeko()){
             // 修复quirks
@@ -217,6 +202,24 @@ public class ToNekoEvents {
                 String msg = ConfigUtil.getWelcomeMessage().replace("%s", nick);
                 server.getPlayerList().broadcastSystemMessage(Component.literal(msg), false);
             }
+        }
+    }
+
+    /** 每个存档每人只发一次，背包满时下次加入再尝试。 */
+    private static void giveGuideBookOnJoin(ServerPlayer player, INeko nekoPlayer) {
+        if (!ConfigUtil.isGuideBookAutoGiveEnabled() || nekoPlayer.hasReceivedGuideBook()) {
+            return;
+        }
+        if (hasOurGuideBook(player)) {
+            nekoPlayer.setReceivedGuideBook(true);
+            return;
+        }
+        if (player.getInventory().getFreeSlot() < 0) {
+            return;
+        }
+        ItemStack guideBook = GuideBookItem.createGuideBookStack();
+        if (!guideBook.isEmpty() && player.getInventory().add(guideBook)) {
+            nekoPlayer.setReceivedGuideBook(true);
         }
     }
 

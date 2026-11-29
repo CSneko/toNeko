@@ -29,6 +29,9 @@ public class ConfigUtil {
             .addString("chat.welcome.message","§d%s §e加入了服务器 §d❤",null,
                     "猫娘加入欢迎消息，%s=玩家名",
                     "Neko join welcome message, %s=player name")
+            .addBoolean("guide_book.auto_give", true, null,
+                    "安装帕秋莉时为每个存档中的玩家自动发一次猫猫手册；使用初始套件发放时可关闭",
+                    "Automatically give each player a Patchouli guide once per world; disable if a starter kit supplies it")
             // ===== 蘑菇娘临时行为开关 =====
             .addBoolean("mushroom_girl.messages.enable", false, null,
                     "启用蘑菇娘的台词、互动消息与 AI 回复（暂时关闭，开启可恢复）",
@@ -323,6 +326,10 @@ public class ConfigUtil {
         return CONFIG.getBooleanOr("chat.enable", false);
     }
     public static boolean isWelcomeMessageEnabled() { return CONFIG.getBooleanOr("chat.welcome.enable", false); }
+
+    public static boolean isGuideBookAutoGiveEnabled() {
+        return CONFIG.getBooleanOr("guide_book.auto_give", true);
+    }
     public static String getWelcomeMessage() { return CONFIG.getStringOr("chat.welcome.message", ""); }
     public static String getChatFormat() {
         return CONFIG.getStringOr("chat.format", "");

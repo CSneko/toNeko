@@ -11,6 +11,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.item.alchemy.Potions;
 import net.minecraft.world.item.component.TooltipDisplay;
+import net.minecraft.world.level.block.DispenserBlock;
 import org.cneko.toneko.common.mod.effects.ToNekoEffects;
 
 import java.util.LinkedHashSet;
@@ -35,7 +36,7 @@ import java.util.Optional;
  * <p>于是拆成两层：
  * <ul>
  *   <li>Properties / 默认实例：只放「水 + 绿色」的静态内容（染色 + 酿造槽识别）；</li>
- *   <li>喝下 / 抛出时：再通过 {@link #excitementInstance()} / {@link #aromaContents()} 挂效果。</li>
+ *   <li>喝下 / 抛出时：再为玩家或投掷物附加效果。</li>
  * </ul>
  */
 public final class CatnipBrewing {
@@ -84,7 +85,7 @@ public final class CatnipBrewing {
      * 会先判断内容是不是水，是水就只走「浇水」分支、不调用 {@code onHitAsPotion}，
      * 香气就永远挂不上。粗制的药水没有效果，但 customEffects 非空，能正常走药水分支。
      */
-    public static PotionContents aromaContents() {
+    private static PotionContents aromaContents() {
         MobEffect aroma = ToNekoEffects.CATNIP_AROMA;
         if (aromaContents == null && aroma != null) {
             aromaContents = new PotionContents(
@@ -94,6 +95,17 @@ public final class CatnipBrewing {
                     Optional.empty());
         }
         return aromaContents != null ? aromaContents : baseContents();
+    }
+
+    static ItemStack projectileStack(ItemStack stack) {
+        ItemStack projectileStack = stack.copyWithCount(1);
+        projectileStack.set(DataComponents.POTION_CONTENTS, aromaContents());
+        return projectileStack;
+    }
+
+    public static void registerDispenserBehaviors() {
+        DispenserBlock.registerProjectileBehavior(ToNekoItems.CATNIP_SPLASH);
+        DispenserBlock.registerProjectileBehavior(ToNekoItems.CATNIP_LINGERING);
     }
 
     private static Holder<MobEffect> holder(MobEffect effect) {
@@ -148,7 +160,7 @@ public final class CatnipBrewing {
             return false;
         }
         PotionContents contents = stack.getOrDefault(DataComponents.POTION_CONTENTS, PotionContents.EMPTY);
-        return contents.is(Potions.WATER);
+        return contents.is(Potions.WATER) && contents.customEffects().isEmpty();
     }
 
     /** 是否是三件猫薄荷水之一（用于允许放回酿造槽）。 */

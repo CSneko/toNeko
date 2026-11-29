@@ -34,8 +34,7 @@ import java.util.UUID;
  *   <li>不再被任何香气覆盖的猫娘释放导航。</li>
  * </ol>
  *
- * <p>战斗 / 逃跑中的猫娘不打断：这两类行为在 {@link NekoBrain} 里的优先级分别是
- * {@link BehaviorPriority#COMBAT} 和 {@link BehaviorPriority#CRITICAL}，这里直接跳过。
+ * <p>追踪香气属于日常行为，优先让给陪伴、战斗、逃跑和跟随主人等行为。
  */
 public final class CatnipAromaHandler {
     /** 提交移动意图时使用的来源标记（用于停止自己提交的导航） */
@@ -52,13 +51,12 @@ public final class CatnipAromaHandler {
 
     /** 猫娘 UUID → 当前被吸引的目标玩家 UUID（避免每 tick 随机换人） */
     private static final Map<UUID, UUID> TARGETS = new HashMap<>();
-    private static int tickCounter;
 
     private CatnipAromaHandler() {
     }
 
     public static void onServerTick(MinecraftServer server) {
-        if (++tickCounter % INTERVAL_TICKS != 0) {
+        if (server.getTickCount() % INTERVAL_TICKS != 0) {
             return;
         }
         List<ServerPlayer> aromaPlayers = new ArrayList<>();
@@ -86,16 +84,17 @@ public final class CatnipAromaHandler {
     }
 
     private static void attract(NekoEntity neko, List<ServerPlayer> aromaPlayers) {
-        if (!neko.isAlive() || neko.isPassenger() || neko.isNoAi()) {
-            return;
-        }
         NekoBrain brain = neko.getNekoBrain();
-        BehaviorPriority current = brain.getCurrentPriority();
-        // 战斗 / 逃跑不打断
-        if (current == BehaviorPriority.CRITICAL || current == BehaviorPriority.COMBAT) {
+        if (!neko.isAlive() || neko.isPassenger() || neko.isNoAi()) {
+            TARGETS.remove(neko.getUUID());
+            brain.cancelMove(SOURCE);
             return;
         }
-        if (neko.getTarget() != null && neko.getTarget().isAlive()) {
+        var combatTarget = neko.getTarget();
+        if (BehaviorPriority.isHigherThan(brain.getCurrentPriority(), BehaviorPriority.NORMAL)
+                || (combatTarget != null && combatTarget.isAlive())) {
+            TARGETS.remove(neko.getUUID());
+            brain.cancelMove(SOURCE);
             return;
         }
 
@@ -107,7 +106,7 @@ public final class CatnipAromaHandler {
         }
         if (candidates.isEmpty()) {
             TARGETS.remove(neko.getUUID());
-            brain.stopMoving(SOURCE);
+            brain.cancelMove(SOURCE);
             return;
         }
 
@@ -116,7 +115,7 @@ public final class CatnipAromaHandler {
             brain.submitMove(target, MOVE_SPEED, BehaviorPriority.NORMAL, SOURCE);
             neko.getLookControl().setLookAt(target, 30.0f, 30.0f);
         } else {
-            brain.stopMoving(SOURCE);
+            brain.cancelMove(SOURCE);
             neko.getLookControl().setLookAt(target, 30.0f, 30.0f);
             spawnHearts(neko, target);
         }
@@ -160,7 +159,7 @@ public final class CatnipAromaHandler {
             }
             NekoEntity neko = findNeko(server, entry.getKey());
             if (neko != null) {
-                neko.getNekoBrain().stopMoving(SOURCE);
+                neko.getNekoBrain().cancelMove(SOURCE);
             }
             iterator.remove();
         }
@@ -173,7 +172,7 @@ public final class CatnipAromaHandler {
         for (UUID id : new ArrayList<>(TARGETS.keySet())) {
             NekoEntity neko = findNeko(server, id);
             if (neko != null) {
-                neko.getNekoBrain().stopMoving(SOURCE);
+                neko.getNekoBrain().cancelMove(SOURCE);
             }
         }
         TARGETS.clear();
@@ -190,7 +189,7 @@ public final class CatnipAromaHandler {
     }
 
     private static boolean hasAroma(ServerPlayer player) {
-        return ToNekoEffects.CATNIP_AROMA != null
+        return player.isAlive() && !player.isSpectator() && ToNekoEffects.CATNIP_AROMA != null
                 && player.hasEffect(BuiltInRegistries.MOB_EFFECT.wrapAsHolder(ToNekoEffects.CATNIP_AROMA));
     }
 }

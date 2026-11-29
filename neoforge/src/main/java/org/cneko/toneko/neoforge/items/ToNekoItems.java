@@ -402,6 +402,7 @@ public class ToNekoItems {
         CATNIP_WATER = CATNIP_WATER_HOLDER.get();
         CATNIP_SPLASH = CATNIP_SPLASH_HOLDER.get();
         CATNIP_LINGERING = CATNIP_LINGERING_HOLDER.get();
+        CatnipBrewing.registerDispenserBehaviors();
         CATNIP = CATNIP_HOLDER.get();
         INFINITE_CATNIP = INFINITE_CATNIP_HOLDER.get();
         WILD_CATNIP = WILD_CATNIP_HOLDER.get();

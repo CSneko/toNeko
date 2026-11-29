@@ -2,7 +2,6 @@ package org.cneko.toneko.common.mod.items;
 
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.food.FoodProperties;
@@ -36,7 +35,7 @@ public class GrowthTreatItem extends Item {
                     }
                 }
             }
-            return stack.finishUsingItem(level, livingEntity);
+            return super.finishUsingItem(stack, level, livingEntity);
         }
         return stack;
     }

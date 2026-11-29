@@ -140,7 +140,7 @@ public class NekoSleepInBedGoal extends Goal {
 
     private void stopSleeping() {
         EntityPoseManager.remove(this.neko);
-        this.neko.setSleepingPos(null);
+        this.neko.clearSleepingPos();
     }
 
     private boolean isSleeping() {

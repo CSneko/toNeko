@@ -1,6 +1,9 @@
 package org.cneko.toneko.common.mod.mixin;
 
+import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
+import net.minecraft.core.Holder;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.alchemy.Potion;
 import net.minecraft.world.item.alchemy.PotionBrewing;
 import org.cneko.toneko.common.mod.items.CatnipBrewing;
 import org.cneko.toneko.common.mod.items.ToNekoItems;
@@ -8,6 +11,8 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+
+import java.util.Optional;
 
 /**
  * 把猫薄荷水的三条酿造配方接进原版酿造系统。
@@ -43,5 +48,13 @@ public class PotionBrewingMixin {
         if (result != null) {
             cir.setReturnValue(result);
         }
+    }
+
+    @ModifyExpressionValue(method = "mix", at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/world/item/alchemy/PotionContents;potion()Ljava/util/Optional;"))
+    private Optional<Holder<Potion>> toneko$ignoreCatnipInVanillaMix(Optional<Holder<Potion>> basePotion,
+                                                                  ItemStack ingredient, ItemStack potion) {
+        // 酿造台会混合三瓶。猫薄荷水的占位底液不能触发原版水瓶配方。
+        return CatnipBrewing.isCatnipPotion(potion) ? Optional.empty() : basePotion;
     }
 }

@@ -9,6 +9,7 @@ import org.cneko.toneko.common.mod.ai.provider.AIServiceProviderRegistry;
 import org.cneko.toneko.common.mod.commands.arguments.CustomStringArgument;
 import org.cneko.toneko.common.mod.commands.arguments.NekoArgument;
 import org.cneko.toneko.common.mod.api.BaseLevelFactor;
+import org.cneko.toneko.common.mod.api.BedRestingPlayer;
 import org.cneko.toneko.common.mod.api.CombatLevelFactor;
 import org.cneko.toneko.common.mod.api.ExplorationLevelFactor;
 import org.cneko.toneko.common.mod.api.FishingLevelFactor;
@@ -25,6 +26,7 @@ import static org.cneko.toneko.common.mod.util.ResourceLocationUtil.toNekoLoc;
 
 public class ModBootstrap {
     public static void bootstrap() {
+        BedRestingPlayer.init();
         SchedulerPoolProvider.INSTANCE = new FabricSchedulerPoolImpl();
         ArgumentTypeRegistry.registerArgumentType(
                 toNekoLoc("neko"),

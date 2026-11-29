@@ -126,6 +126,18 @@ public class NekoBrain {
         }
     }
 
+    /** 取消指定来源的移动意图，保留其它行为的意图和路径。 */
+    public void cancelMove(Object source) {
+        if (pendingTarget != null && pendingTarget.source == source) {
+            pendingTarget = null;
+        }
+        if (currentTarget != null && currentTarget.source == source) {
+            navigation.stop();
+            currentTarget = null;
+            runTicks = 0;
+        }
+    }
+
     /**
      * 提交一个短暂的"走神"干扰（baka 属性专用）。
      * 只在没有任何更高优先级移动时才生效。

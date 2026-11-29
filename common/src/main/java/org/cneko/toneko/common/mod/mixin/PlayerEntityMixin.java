@@ -1,6 +1,7 @@
 package org.cneko.toneko.common.mod.mixin;
 
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentTarget;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
@@ -29,10 +30,6 @@ import org.cneko.toneko.common.mod.api.PoseStateSync;
 import org.cneko.toneko.common.mod.api.BedRestingPlayer;
 import org.cneko.toneko.common.mod.api.MushroomBedRest;
 import net.minecraft.core.BlockPos;
-import net.minecraft.network.protocol.game.ClientboundSetEntityDataPacket;
-import net.minecraft.network.syncher.EntityDataAccessor;
-import net.minecraft.network.syncher.EntityDataSerializers;
-import net.minecraft.network.syncher.SynchedEntityData;
 import org.cneko.toneko.common.mod.entities.INeko;
 import org.cneko.toneko.common.mod.entities.NekoEntity;
 import org.cneko.toneko.common.mod.misc.mixininterface.SlowTickable;
@@ -54,26 +51,14 @@ import java.util.*;
 
 @Mixin(Player.class)
 public abstract class PlayerEntityMixin implements INeko, Leashable, SlowTickable, BedRestingPlayer {
-    @Unique private static final EntityDataAccessor<Optional<BlockPos>> TONEKO_RESTING_BED =
-            SynchedEntityData.defineId(Player.class, EntityDataSerializers.OPTIONAL_BLOCK_POS);
     @Unique private MushroomBedRest.WakeSnapshot toneko$wakeSnapshot;
 
-    @Inject(method = "defineSynchedData", at = @At("TAIL"))
-    private void toneko$defineRestingBed(SynchedEntityData.Builder builder, CallbackInfo ci) {
-        builder.define(TONEKO_RESTING_BED, Optional.empty());
-    }
-
     @Override public Optional<BlockPos> toneko$getRestingBed() {
-        return ((Player)(Object)this).getEntityData().get(TONEKO_RESTING_BED);
+        return Optional.ofNullable(((AttachmentTarget) this).getAttached(RESTING_BED));
     }
 
     @Override public void toneko$setRestingBed(Optional<BlockPos> bed) {
-        Player player = (Player)(Object)this;
-        player.getEntityData().set(TONEKO_RESTING_BED, bed);
-        if (player instanceof ServerPlayer serverPlayer && serverPlayer.connection != null) {
-            serverPlayer.connection.send(new ClientboundSetEntityDataPacket(player.getId(),
-                    List.of(SynchedEntityData.DataValue.create(TONEKO_RESTING_BED, bed))));
-        }
+        ((AttachmentTarget) this).setAttached(RESTING_BED, bed.orElse(null));
     }
 
     @Inject(method = "stopSleepInBed", at = @At("HEAD"))

@@ -25,6 +25,7 @@ import net.neoforged.neoforge.common.NeoForge;
 import org.cneko.toneko.common.Bootstrap;
 import org.cneko.toneko.common.mod.ModBootstrap;
 import org.cneko.toneko.common.mod.ModMeta;
+import org.cneko.toneko.common.mod.abilities.CauldronScentHandler;
 import org.cneko.toneko.common.mod.commands.*;
 import org.cneko.toneko.common.mod.events.ToNekoEvents;
 import org.cneko.toneko.common.mod.events.ToNekoNetworkEvents;
@@ -54,7 +55,7 @@ public final class ToNekoNeoForge {
     public static final DeferredRegister<CreativeModeTab> CREATIVE_MODE_TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, MODID);
     public static final DeferredRegister<Attribute> ATTRIBUTES = DeferredRegister.create(Registries.ATTRIBUTE, MODID);
     public static final DeferredRegister<EntityType<?>> ENTITY_TYPES = DeferredRegister.create(Registries.ENTITY_TYPE, MODID);
-    public static final DeferredRegister<CriterionTrigger<?>> CRITERION_TRIGGERS = DeferredRegister.create(Registries.TRIGGER_TYPE, "minecraft");
+    public static final DeferredRegister<CriterionTrigger<?>> CRITERION_TRIGGERS = DeferredRegister.create(Registries.TRIGGER_TYPE, MODID);
     public static final DeferredRegister<MenuType<?>> MENU_TYPES = DeferredRegister.create(Registries.MENU, MODID);
     public static final DeferredRegister<RecipeType<?>> RECIPE_TYPES = DeferredRegister.create(Registries.RECIPE_TYPE, MODID);
     public static final DeferredRegister<RecipeSerializer<?>> RECIPE_SERIALIZERS = DeferredRegister.create(Registries.RECIPE_SERIALIZER, MODID);
@@ -122,14 +123,6 @@ public final class ToNekoNeoForge {
                     event -> event.enqueueWork(NekoArmorCurios::init));
         }
 
-        // 26.1.2：主动绑定模组物品的默认组件（配方解析需要，见 ComponentBinding 注释）
-        bus.addListener(FMLCommonSetupEvent.class,
-                event -> event.enqueueWork(org.cneko.toneko.common.mod.util.ComponentBinding::bindAll));
-
-        // 26.1.2：服务器启动完成后重载资源，使配方管理器在组件绑定完成后重新解析
-        bus.addListener(net.neoforged.neoforge.event.server.ServerStartedEvent.class,
-                event -> org.cneko.toneko.common.mod.util.ComponentBinding.reloadRecipesAfterStart(event.getServer()));
-
         // 注册权限
         PermissionUtil.init();
 
@@ -150,6 +143,8 @@ public final class ToNekoNeoForge {
 
         ServerLifecycleEvents.SERVER_STARTED.register(server -> {
             ModMeta.INSTANCE.setServer(server);
+            // 注册交互时，原版物品组件和模组产物均已可用。
+            CauldronScentHandler.registerCauldronInteractions();
         });
     }
 

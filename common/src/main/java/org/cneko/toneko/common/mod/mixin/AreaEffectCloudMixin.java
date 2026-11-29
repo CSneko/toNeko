@@ -7,8 +7,10 @@ import net.minecraft.world.entity.AreaEffectCloud;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.alchemy.PotionContents;
 import org.cneko.toneko.common.mod.items.CatnipBrewing;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 
 /**
@@ -19,6 +21,25 @@ import org.spongepowered.asm.mixin.injection.At;
  */
 @Mixin(AreaEffectCloud.class)
 public class AreaEffectCloudMixin {
+    @Shadow private PotionContents potionContents;
+
+    @WrapOperation(method = "serverTick", at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/world/entity/LivingEntity;isAffectedByPotions()Z"))
+    private boolean toneko$skipNonPlayersForAromaCloud(LivingEntity entity, Operation<Boolean> original) {
+        if (!original.call(entity)) {
+            return false;
+        }
+        if (entity instanceof Player) {
+            return true;
+        }
+        // 生物接触纯香气云时，也不应被计为命中并缩小云的半径。
+        for (MobEffectInstance effect : potionContents.getAllEffects()) {
+            if (!CatnipBrewing.isAroma(effect)) {
+                return true;
+            }
+        }
+        return false;
+    }
 
     @WrapOperation(
             method = "serverTick",

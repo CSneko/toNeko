@@ -157,6 +157,7 @@ public class ToNekoItems {
         Registry.register(BuiltInRegistries.ITEM, toNekoLoc(CatnipWaterItem.ID), CATNIP_WATER);
         Registry.register(BuiltInRegistries.ITEM, toNekoLoc(CatnipSplashItem.ID), CATNIP_SPLASH);
         Registry.register(BuiltInRegistries.ITEM, toNekoLoc(CatnipLingeringItem.ID), CATNIP_LINGERING);
+        CatnipBrewing.registerDispenserBehaviors();
 
         // 26.x 迁移说明：Trinkets 尚无 26.x 版本，暂直接注册原版盔甲/丝袜物品
         NEKO_EARS = new NekoArmor.NekoEarsItem(ToNekoArmorMaterials.NEKO);
