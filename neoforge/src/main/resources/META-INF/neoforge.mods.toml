@@ -45,6 +45,13 @@ side = "BOTH"
 # side = "BOTH"
 
 [[dependencies.toneko]]
+modId = "jei"
+type = "optional"
+versionRange = "*"
+ordering = "NONE"
+side = "CLIENT"
+
+[[dependencies.toneko]]
 modId = "patchouli"
 type = "optional"
 versionRange = "*"

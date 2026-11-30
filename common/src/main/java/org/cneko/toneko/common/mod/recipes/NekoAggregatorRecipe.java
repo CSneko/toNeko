@@ -33,6 +33,10 @@ public class NekoAggregatorRecipe implements Recipe<NekoAggregatorInput> {
 
     @Override
     public @NotNull ItemStack assemble(@NotNull NekoAggregatorInput input) {
+        return this.resultStack();
+    }
+
+    public ItemStack resultStack() {
         return this.result.create();
     }
 

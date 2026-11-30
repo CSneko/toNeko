@@ -8,6 +8,7 @@ import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
 import org.cneko.toneko.common.mod.client.renderers.layers.NekoArmorLayer;
 import org.cneko.toneko.common.mod.entities.NekoEntity;
+import org.cneko.toneko.common.mod.entities.SeatEntity;
 import org.cneko.toneko.common.util.ConfigUtil;
 import com.geckolib.animatable.GeoAnimatable;
 import com.geckolib.cache.model.BakedGeoModel;
@@ -82,7 +83,7 @@ public class NekoRenderer<T extends NekoEntity> extends GeoEntityRenderer<T, org
                 poseStack.scale(0.5F, 0.5F, 0.5F); // 将幼年实体的尺寸缩小为原来的一半
             }
             // 坐下时向下移动
-            if (neko.isSitting()) {
+            if (neko.isSitting() || neko.getVehicle() instanceof SeatEntity seat && seat.isTeaSeat()) {
                 poseStack.translate(0, -0.7, 0);
             }
             // 游泳/爬行时向下移动

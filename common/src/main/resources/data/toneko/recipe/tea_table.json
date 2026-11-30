@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "decorations",
+  "pattern": [
+    " B ",
+    "SPS",
+    " T "
+  ],
+  "key": {
+    "B": "minecraft:bowl",
+    "S": "#minecraft:wooden_slabs",
+    "P": "#minecraft:planks",
+    "T": "minecraft:stick"
+  },
+  "result": {
+    "id": "toneko:tea_table",
+    "count": 1
+  }
+}

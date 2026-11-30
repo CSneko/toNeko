@@ -60,6 +60,7 @@ public class ToNekoItems {
     public static Item SHENG_DENG_ITEM;
     public static Item LEGWEAR_WORKBENCH_ITEM;
     public static Item CLOTHESLINE_ITEM;
+    public static Item TEA_TABLE_ITEM;
     public static Item SPOILED_WATER_BUCKET;
     public static Item SPOILED_WATER_BOTTLE;
     public static Item SPOILED_WATER_SPLASH;

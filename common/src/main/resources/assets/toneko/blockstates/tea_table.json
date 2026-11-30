@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "toneko:block/tea_table"
+    },
+    "facing=east": {
+      "model": "toneko:block/tea_table",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "toneko:block/tea_table",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "toneko:block/tea_table",
+      "y": 270
+    }
+  }
+}

@@ -1,6 +1,7 @@
 package org.cneko.toneko.fabric.items;
 
 import org.cneko.toneko.common.mod.util.NekoIds;
+import org.cneko.toneko.common.mod.blocks.TeaTableBlock;
 import net.fabricmc.fabric.api.creativetab.v1.FabricCreativeModeTab;
 import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
 import net.minecraft.core.Registry;
@@ -95,6 +96,7 @@ public class ToNekoItems {
         NEKO_ENERGY_BATTERY_LARGE = new NekoEnergyBatteryItem(NekoEnergyBatteryItem.ID_LARGE, 10000, 100, 50);
         SHENG_DENG_ITEM = new ShengDengItem(ToNekoBlocks.SHENG_DENG, NekoIds.itemProps(ShengDengItem.ID));
         LEGWEAR_WORKBENCH_ITEM = new BlockItem(ToNekoBlocks.LEGWEAR_WORKBENCH, NekoIds.itemProps("legwear_workbench"));
+        TEA_TABLE_ITEM = new TeaTableItem(ToNekoBlocks.TEA_TABLE, NekoIds.itemProps(TeaTableBlock.ID));
         CLOTHESLINE_ITEM = new BlockItem(ToNekoBlocks.CLOTHESLINE, NekoIds.itemProps("clothesline"));
         SPOILED_WATER_BUCKET = new SpoiledWaterBucketItem();
         SPOILED_WATER_BOTTLE = new SpoiledWaterBottleItem();
@@ -148,6 +150,7 @@ public class ToNekoItems {
         Registry.register(BuiltInRegistries.ITEM, toNekoLoc(NekoEnergyBatteryItem.ID_LARGE), NEKO_ENERGY_BATTERY_LARGE);
         Registry.register(BuiltInRegistries.ITEM, toNekoLoc("sheng_deng"), SHENG_DENG_ITEM);
         Registry.register(BuiltInRegistries.ITEM, toNekoLoc("legwear_workbench"), LEGWEAR_WORKBENCH_ITEM);
+        Registry.register(BuiltInRegistries.ITEM, toNekoLoc(TeaTableBlock.ID), TEA_TABLE_ITEM);
         Registry.register(BuiltInRegistries.ITEM, toNekoLoc("clothesline"), CLOTHESLINE_ITEM);
         Registry.register(BuiltInRegistries.ITEM, toNekoLoc(SpoiledWaterBucketItem.ID), SPOILED_WATER_BUCKET);
         Registry.register(BuiltInRegistries.ITEM, toNekoLoc(SpoiledWaterBottleItem.ID), SPOILED_WATER_BOTTLE);
@@ -238,6 +241,7 @@ public class ToNekoItems {
             content.accept(SHENG_DENG_ITEM);
             content.accept(LEGWEAR_WORKBENCH_ITEM);
             content.accept(CLOTHESLINE_ITEM);
+            content.accept(TEA_TABLE_ITEM);
             content.accept(SPOILED_WATER_BUCKET);
             content.accept(SPOILED_WATER_BOTTLE);
             content.accept(SPOILED_WATER_SPLASH);

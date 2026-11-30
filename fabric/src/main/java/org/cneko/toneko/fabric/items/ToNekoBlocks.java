@@ -11,6 +11,7 @@ import org.cneko.toneko.common.mod.blocks.*;
 
 import static org.cneko.toneko.common.mod.blocks.ToNekoBlocks.*;
 import static org.cneko.toneko.common.Bootstrap.MODID;
+import static org.cneko.toneko.common.mod.util.ResourceLocationUtil.toNekoLoc;
 
 public class ToNekoBlocks {
     public static void init(){
@@ -30,6 +31,8 @@ public class ToNekoBlocks {
                 new ShengDengBlock(NekoIds.blockProps("sheng_deng").strength(3.0f).sound(SoundType.BAMBOO_WOOD).noOcclusion()));
         LEGWEAR_WORKBENCH = Registry.register(BuiltInRegistries.BLOCK, Identifier.fromNamespaceAndPath(MODID, "legwear_workbench"),
                 new LegwearWorkbenchBlock(NekoIds.blockProps("legwear_workbench").strength(2.5f).sound(SoundType.WOOD)));
+        TEA_TABLE = Registry.register(BuiltInRegistries.BLOCK, toNekoLoc(TeaTableBlock.ID),
+                new TeaTableBlock(TeaTableBlock.tableProperties()));
         CLOTHESLINE = Registry.register(BuiltInRegistries.BLOCK, Identifier.fromNamespaceAndPath(MODID, "clothesline"),
                 new ClotheslineBlock(NekoIds.blockProps("clothesline").strength(2.0f).sound(SoundType.WOOD).noOcclusion()));
     }

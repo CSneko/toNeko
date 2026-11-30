@@ -8,6 +8,7 @@ import org.cneko.toneko.common.mod.blocks.CatnipBlock;
 import org.cneko.toneko.common.mod.blocks.CoffeeCropBlock;
 import org.cneko.toneko.common.mod.blocks.WildCoffeeBlock;
 import org.cneko.toneko.common.mod.blocks.ClotheslineBlock;
+import org.cneko.toneko.common.mod.blocks.TeaTableBlock;
 import org.cneko.toneko.common.mod.blocks.LegwearWorkbenchBlock;
 import org.cneko.toneko.common.mod.blocks.NekoAggregatorBlock;
 import org.cneko.toneko.common.mod.blocks.ShengDengBlock;
@@ -25,6 +26,7 @@ public class ToNekoBlocks {
     public static DeferredHolder<Block, ShengDengBlock> SHENG_DENG_HOLDER;
     public static DeferredHolder<Block, LegwearWorkbenchBlock> LEGWEAR_WORKBENCH_HOLDER;
     public static DeferredHolder<Block, ClotheslineBlock> CLOTHESLINE_HOLDER;
+    public static DeferredHolder<Block, TeaTableBlock> TEA_TABLE_HOLDER;
     public static DeferredHolder<Block, CoffeeCropBlock> COFFEE_CROP_HOLDER;
     public static DeferredHolder<Block, WildCoffeeBlock> WILD_COFFEE_HOLDER;
     public static void init(){
@@ -37,6 +39,8 @@ public class ToNekoBlocks {
         NEKO_DIAMOND_BLOCK_HOLDER = ToNekoNeoForge.BLOCKS.register("neko_diamond_block", () -> new Block(NekoIds.blockProps("neko_diamond_block").strength(5.0f).requiresCorrectToolForDrops()));
         SHENG_DENG_HOLDER = ToNekoNeoForge.BLOCKS.register("sheng_deng", () -> new ShengDengBlock(NekoIds.blockProps("sheng_deng").strength(3.0f).sound(net.minecraft.world.level.block.SoundType.BAMBOO_WOOD).noOcclusion()));
         LEGWEAR_WORKBENCH_HOLDER = ToNekoNeoForge.BLOCKS.register("legwear_workbench", () -> new LegwearWorkbenchBlock(NekoIds.blockProps("legwear_workbench").strength(2.5f).sound(net.minecraft.world.level.block.SoundType.WOOD)));
+        TEA_TABLE_HOLDER = ToNekoNeoForge.BLOCKS.register(TeaTableBlock.ID,
+                () -> new TeaTableBlock(TeaTableBlock.tableProperties()));
         CLOTHESLINE_HOLDER = ToNekoNeoForge.BLOCKS.register("clothesline", () -> new ClotheslineBlock(NekoIds.blockProps("clothesline").strength(2.0f).sound(net.minecraft.world.level.block.SoundType.WOOD).noOcclusion()));
     }
 
@@ -51,5 +55,6 @@ public class ToNekoBlocks {
         SHENG_DENG = SHENG_DENG_HOLDER.get();
         LEGWEAR_WORKBENCH = LEGWEAR_WORKBENCH_HOLDER.get();
         CLOTHESLINE = CLOTHESLINE_HOLDER.get();
+        TEA_TABLE = TEA_TABLE_HOLDER.get();
     }
 }

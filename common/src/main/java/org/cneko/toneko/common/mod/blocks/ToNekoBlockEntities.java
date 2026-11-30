@@ -13,6 +13,7 @@ import net.minecraft.world.level.block.state.BlockState;
  */
 public class ToNekoBlockEntities {
     public static BlockEntityType<ClotheslineBlockEntity> CLOTHESLINE;
+    public static BlockEntityType<TeaTableBlockEntity> TEA_TABLE;
 
     /** 与 26.1.2 的 BlockEntitySupplier 等价的函数式接口（原版该接口为私有） */
     @FunctionalInterface

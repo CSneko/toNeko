@@ -1,6 +1,7 @@
 package org.cneko.toneko.neoforge.items;
 
 import org.cneko.toneko.common.mod.util.NekoIds;
+import org.cneko.toneko.common.mod.blocks.TeaTableBlock;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.item.component.Consumables;
 import net.minecraft.network.chat.Component;
@@ -93,6 +94,7 @@ public class ToNekoItems {
     public static DeferredHolder<Item,BlockItem> SHENG_DENG_ITEM_HOLDER;
     public static DeferredHolder<Item,BlockItem> LEGWEAR_WORKBENCH_ITEM_HOLDER;
     public static DeferredHolder<Item,BlockItem> CLOTHESLINE_ITEM_HOLDER;
+    public static DeferredHolder<Item, BlockItem> TEA_TABLE_ITEM_HOLDER;
     public static DeferredHolder<Item,SpoiledWaterBucketItem> SPOILED_WATER_BUCKET_HOLDER;
     public static DeferredHolder<Item,SpoiledWaterBottleItem> SPOILED_WATER_BOTTLE_HOLDER;
     public static DeferredHolder<Item,SpoiledWaterThrowableItem> SPOILED_WATER_SPLASH_HOLDER;
@@ -214,6 +216,8 @@ public class ToNekoItems {
 
         LEGWEAR_WORKBENCH_ITEM_HOLDER = ITEMS.register("legwear_workbench", () -> new BlockItem(ToNekoBlocks.LEGWEAR_WORKBENCH_HOLDER.get(), NekoIds.itemProps("legwear_workbench")));
 
+        TEA_TABLE_ITEM_HOLDER = ITEMS.register(TeaTableBlock.ID,
+                () -> new TeaTableItem(ToNekoBlocks.TEA_TABLE_HOLDER.get(), NekoIds.itemProps(TeaTableBlock.ID)));
         CLOTHESLINE_ITEM_HOLDER = ITEMS.register("clothesline", () -> new BlockItem(ToNekoBlocks.CLOTHESLINE_HOLDER.get(), NekoIds.itemProps("clothesline")));
 
         SPOILED_WATER_BUCKET_HOLDER = ITEMS.register(SpoiledWaterBucketItem.ID, SpoiledWaterBucketItem::new);
@@ -285,6 +289,7 @@ public class ToNekoItems {
                     event.accept(SHENG_DENG_ITEM_HOLDER.get());
                     event.accept(LEGWEAR_WORKBENCH_ITEM_HOLDER.get());
                     event.accept(CLOTHESLINE_ITEM_HOLDER.get());
+                    event.accept(TEA_TABLE_ITEM_HOLDER.get());
                     event.accept(SPOILED_WATER_BUCKET_HOLDER.get());
                     event.accept(SPOILED_WATER_BOTTLE_HOLDER.get());
                     event.accept(SPOILED_WATER_SPLASH_HOLDER.get());
@@ -373,6 +378,7 @@ public class ToNekoItems {
             event.accept(SHENG_DENG_ITEM_HOLDER.get());
             event.accept(LEGWEAR_WORKBENCH_ITEM_HOLDER.get());
             event.accept(CLOTHESLINE_ITEM_HOLDER.get());
+            event.accept(TEA_TABLE_ITEM_HOLDER.get());
             event.accept(SPOILED_WATER_BUCKET_HOLDER.get());
             event.accept(SPOILED_WATER_BOTTLE_HOLDER.get());
             event.accept(SPOILED_WATER_SPLASH_HOLDER.get());
@@ -394,6 +400,7 @@ public class ToNekoItems {
         SHENG_DENG_ITEM = SHENG_DENG_ITEM_HOLDER.get();
         LEGWEAR_WORKBENCH_ITEM = LEGWEAR_WORKBENCH_ITEM_HOLDER.get();
         CLOTHESLINE_ITEM = CLOTHESLINE_ITEM_HOLDER.get();
+        TEA_TABLE_ITEM = TEA_TABLE_ITEM_HOLDER.get();
         SPOILED_WATER_BUCKET = SPOILED_WATER_BUCKET_HOLDER.get();
         SPOILED_WATER_BOTTLE = SPOILED_WATER_BOTTLE_HOLDER.get();
         SPOILED_WATER_SPLASH = SPOILED_WATER_SPLASH_HOLDER.get();

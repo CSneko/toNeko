@@ -17,6 +17,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.item.ItemStack;
+import org.cneko.toneko.common.mod.blocks.TeaTableBlockEntity;
 import org.cneko.toneko.common.mod.entities.INeko;
 import org.cneko.toneko.common.mod.entities.NekoEntity;
 import org.cneko.toneko.common.mod.entities.boss.mouflet.MoufletNekoBoss;
@@ -108,6 +109,10 @@ public class CommonPlayerInteractionEvent {
 
     public static InteractionResult useEntity(Player player, Level world, InteractionHand hand,
                                               Entity entity, EntityHitResult hitResult) {
+        if (world instanceof ServerLevel server && hand == InteractionHand.MAIN_HAND
+                && player.getMainHandItem().isEmpty() && TeaTableBlockEntity.tryTapGuest(server, player, entity)) {
+            return InteractionResult.SUCCESS;
+        }
         if (!(entity instanceof INeko targetNeko) || !(player instanceof ServerPlayer sp)) {
             return InteractionResult.PASS;
         }

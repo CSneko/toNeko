@@ -4,6 +4,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -12,14 +14,23 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 import org.cneko.toneko.common.mod.blocks.ShengDengBlock;
+import org.cneko.toneko.common.mod.blocks.TeaTableBlock;
+import org.cneko.toneko.common.mod.blocks.TeaTableBlockEntity;
 import org.jetbrains.annotations.NotNull;
+
+import java.util.Collections;
+import java.util.Set;
+import java.util.WeakHashMap;
 
 /**
  * 隐形座椅实体。
@@ -32,6 +43,11 @@ import org.jetbrains.annotations.NotNull;
  * - 省凳印彩蛋
  */
 public class SeatEntity extends Entity {
+    private static final EntityDataAccessor<Boolean> TEA_SEAT =
+            SynchedEntityData.defineId(SeatEntity.class, EntityDataSerializers.BOOLEAN);
+    private BlockPos teaTable;
+    private final Set<SeatEntity> pendingTaps = Collections.newSetFromMap(new WeakHashMap<>());
+    private final Set<SeatEntity> completedTaps = Collections.newSetFromMap(new WeakHashMap<>());
 
     private int sitTicks = 0;
     private int buffCheckCooldown = 0;
@@ -77,6 +93,14 @@ public class SeatEntity extends Entity {
     @Override
     public void tick() {
         super.tick();
+
+        if (isTeaSeat()) {
+            if (level() instanceof ServerLevel server && !keepTeaSeat(server)) {
+                ejectPassengers();
+                discard();
+            }
+            return;
+        }
 
         if (!this.level().isClientSide()) {
             if (this.getPassengers().isEmpty()) {
@@ -127,7 +151,7 @@ public class SeatEntity extends Entity {
 
         int seatedCount = 0;
         for (SeatEntity seat : this.level().getEntitiesOfClass(SeatEntity.class, searchArea)) {
-            if (!seat.getPassengers().isEmpty()) seatedCount++;
+            if (!seat.isTeaSeat() && !seat.getPassengers().isEmpty()) seatedCount++;
         }
 
         if (seatedCount >= 4) {
@@ -273,7 +297,7 @@ public class SeatEntity extends Entity {
     // ==================== 下马处理 ====================
     @Override
     public void remove(@NotNull RemovalReason reason) {
-        if (!this.level().isClientSide()) {
+        if (!this.level().isClientSide() && !isTeaSeat()) {
             handleDismountEffects();
         }
         super.remove(reason);
@@ -310,15 +334,30 @@ public class SeatEntity extends Entity {
     }
 
     @Override
-    protected void readAdditionalSaveData(net.minecraft.world.level.storage.ValueInput in) {}
+    protected void readAdditionalSaveData(net.minecraft.world.level.storage.ValueInput in) {
+        // Seated guests can be saved as passengers, but a tea session ends when the seat reloads.
+        entityData.set(TEA_SEAT, in.getBooleanOr("TeaSeat", false));
+    }
 
     @Override
-    protected void addAdditionalSaveData(net.minecraft.world.level.storage.ValueOutput out) {}
+    protected void addAdditionalSaveData(net.minecraft.world.level.storage.ValueOutput out) {
+        if (isTeaSeat()) out.putBoolean("TeaSeat", true);
+    }
     @Override
-    protected void defineSynchedData(SynchedEntityData.Builder builder) {}
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        builder.define(TEA_SEAT, false);
+    }
     @Override
     protected boolean canAddPassenger(@NotNull Entity passenger) {
         return this.getPassengers().isEmpty();
+    }
+
+    @Override
+    protected void removePassenger(Entity passenger) {
+        super.removePassenger(passenger);
+        if (teaTable != null && passenger instanceof Player && level() instanceof ServerLevel server) {
+            TeaTableBlockEntity.playerLeft(server, teaTable);
+        }
     }
 
     /**
@@ -327,10 +366,73 @@ public class SeatEntity extends Entity {
      */
     @Override
     public net.minecraft.world.phys.Vec3 getPassengerRidingPosition(Entity passenger) {
-        return this.position().add(0, RIDER_OFFSET, 0);
+        return isTeaSeat() ? position() : position().add(0, RIDER_OFFSET, 0);
     }
     @Override
-    public boolean isPickable() { return true; }
+    public Vec3 getDismountLocationForPassenger(LivingEntity passenger) {
+        if (isTeaSeat() && level().noCollision(passenger, passenger.getBoundingBox().move(position().subtract(passenger.position())))) {
+            return position();
+        }
+        return super.getDismountLocationForPassenger(passenger);
+    }
+
+    @Override
+    public boolean isPickable() { return !isTeaSeat(); }
+
+    public boolean isTeaSeat() {
+        return entityData.get(TEA_SEAT);
+    }
+
+    public boolean isAtTeaTable(BlockPos pos) {
+        return pos.equals(teaTable);
+    }
+
+    public BlockPos getTeaTable() {
+        return teaTable;
+    }
+
+    public boolean hasTappedWith(SeatEntity otherSeat) {
+        return completedTaps.contains(otherSeat);
+    }
+
+    public void markTapWith(SeatEntity otherSeat) {
+        completedTaps.add(otherSeat);
+        otherSeat.completedTaps.add(this);
+        pendingTaps.remove(otherSeat);
+        otherSeat.pendingTaps.remove(this);
+    }
+
+    public boolean isReadyToTapWith(SeatEntity seat) {
+        return pendingTaps.contains(seat);
+    }
+
+    public boolean requestTapWith(SeatEntity seat) {
+        return pendingTaps.add(seat);
+    }
+
+    private boolean keepTeaSeat(ServerLevel level) {
+        if (teaTable == null || !(getFirstPassenger() instanceof LivingEntity rider) || !rider.isAlive()
+                || !level.hasChunkAt(teaTable)
+                || !(level.getBlockState(teaTable).getBlock() instanceof TeaTableBlock)) return false;
+
+        if (rider instanceof Player player) return !player.isSpectator();
+        return tickCount % 10 != 0 || TeaTableBlockEntity.hasPartyPlayers(level, teaTable);
+    }
+
+    public static boolean sitAtTeaTable(ServerLevel level, BlockPos table, Vec3 destination, LivingEntity rider) {
+        SeatEntity seat = ToNekoEntities.SEAT_ENTITY.create(level, EntitySpawnReason.TRIGGERED);
+        if (seat == null) return false;
+        seat.entityData.set(TEA_SEAT, true);
+        seat.teaTable = table.immutable();
+        seat.setPos(destination);
+        if (!level.addFreshEntity(seat)) return false;
+        if (!rider.startRiding(seat, true, true)) {
+            seat.discard();
+            return false;
+        }
+        rider.setPos(destination);
+        return true;
+    }
 
     /** 在方块上方生成座椅并让玩家坐上去 */
     public static void sitOnBlock(Level level, BlockPos pos, Player player) {

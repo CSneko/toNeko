@@ -36,7 +36,8 @@
     "main": [
       "org.cneko.toneko.fabric.ToNeko"
     ],
-    "modmenu": [ "org.cneko.toneko.fabric.client.msic.ModMenuImpl" ]
+    "modmenu": [ "org.cneko.toneko.fabric.client.msic.ModMenuImpl" ],
+    "jei_mod_plugin": [ "org.cneko.toneko.fabric.client.jei.FabricToNekoJeiPlugin" ]
   },
   "depends": {
     "fabricloader": ">=0.19.4",
@@ -46,6 +47,7 @@
     "geckolib": "*"
   },
   "suggests": {
+    "jei": "*",
     "luckperms": "*",
     "patchouli": "*"
   },

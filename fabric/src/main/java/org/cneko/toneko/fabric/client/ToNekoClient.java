@@ -2,6 +2,7 @@ package org.cneko.toneko.fabric.client;
 
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
+import net.fabricmc.loader.api.FabricLoader;
 
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderers;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
@@ -25,11 +26,15 @@ import org.cneko.toneko.common.mod.client.events.LegwearRustleHandler;
 import org.cneko.toneko.common.mod.client.events.LegwearWetDripHandler;
 import org.cneko.toneko.common.mod.entities.*;
 import org.cneko.toneko.common.mod.entities.boss.mouflet.MoufletNekoBoss;
+import org.cneko.toneko.fabric.client.jei.FabricToNekoJeiPlugin;
 import org.cneko.toneko.fabric.client.model.ShengDengModelHook;
 
 public class ToNekoClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
+        if (FabricLoader.getInstance().isModLoaded("jei")) {
+            FabricToNekoJeiPlugin.registerRecipeReceiver();
+        }
         ToNekoKeyBindings.init();
         ClientNetworkEvents.init();
         ClientTickEvent.init();

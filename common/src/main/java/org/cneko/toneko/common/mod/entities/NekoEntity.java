@@ -1257,7 +1257,9 @@ public abstract class NekoEntity extends AgeableMob implements GeoEntity, INeko,
             // 没有移动
             if (!state.isMoving()){
                 // 是否为sit
-                if (this.isSitting()) return state.setAndContinue(RawAnimation.begin().thenLoop("misc.sit"));
+                if (this.isSitting() || this.getVehicle() instanceof SeatEntity seat && seat.isTeaSeat()) {
+                    return state.setAndContinue(RawAnimation.begin().thenLoop("misc.sit"));
+                }
                 return state.setAndContinue(DefaultAnimations.IDLE);
             }else {
                 // 如果速度较快
