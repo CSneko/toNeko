@@ -26,7 +26,6 @@ import org.cneko.toneko.neoforge.ToNekoNeoForge;
 import org.cneko.toneko.neoforge.entities.ToNekoEntities;
 import org.cneko.toneko.neoforge.msic.ToNekoCriteriaNeoForge;
 import org.cneko.toneko.neoforge.msic.ToNekoEffectNeoForge;
-import org.cneko.toneko.neoforge.msic.ToNekoMenuTypesNeo;
 import org.cneko.toneko.neoforge.msic.ToNekoRecipesNeo;
 
 import java.util.List;
@@ -463,7 +462,6 @@ public class ToNekoItems {
         ToNekoBlocks.reg();
         ToNekoEntities.reg();
         ToNekoCriteriaNeoForge.reg();
-        ToNekoMenuTypesNeo.reg();
         ToNekoRecipesNeo.reg();
     }
 }

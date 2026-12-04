@@ -9,6 +9,7 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
 import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
 import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
@@ -29,6 +30,9 @@ import org.cneko.toneko.common.mod.client.renderers.MushroomGirlRenderer;
 import org.cneko.toneko.common.mod.client.renderers.SeatRenderer;
 import org.cneko.toneko.common.mod.client.renderers.SpoiledWaterProjectileRenderer;
 import org.cneko.toneko.common.mod.client.screens.ConfigScreen;
+import org.cneko.toneko.common.mod.client.screens.LegwearWorkbenchScreen;
+import org.cneko.toneko.common.mod.client.screens.NekoAggregatorScreen;
+import org.cneko.toneko.common.mod.recipes.ToNekoMenuTypes;
 import org.cneko.toneko.neoforge.client.model.ShengDengModelHook;
 import org.cneko.toneko.neoforge.entities.ToNekoEntities;
 
@@ -41,6 +45,10 @@ public class ToNekoNeoForgeClient {
 
     public ToNekoNeoForgeClient(IEventBus bus, ModContainer container){
         bus.addListener(ToNekoNeoForgeClient::registerEntityRenderers);
+        bus.addListener(RegisterMenuScreensEvent.class, event -> {
+            event.register(ToNekoMenuTypes.NEKO_AGGREGATOR, NekoAggregatorScreen::new);
+            event.register(ToNekoMenuTypes.LEGWEAR_WORKBENCH, LegwearWorkbenchScreen::new);
+        });
         // 省凳法棍：26.x 无 BEWLR/RegisterNamedRenderTypesEvent，改走模型烘焙后替换
         bus.addListener(ShengDengModelHook::onModifyBakingResult);
         // Curios 集成（可选依赖）：注册饰品槽上的猫耳/猫尾/猫爪渲染器

@@ -4,6 +4,7 @@ import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
 import net.fabricmc.loader.api.FabricLoader;
 
+import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderers;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import org.cneko.toneko.common.mod.blocks.ToNekoBlocks;
@@ -24,8 +25,11 @@ import org.cneko.toneko.common.mod.client.events.ClientPlayerJoinEvent;
 import org.cneko.toneko.common.mod.client.events.ClientTickEvent;
 import org.cneko.toneko.common.mod.client.events.LegwearRustleHandler;
 import org.cneko.toneko.common.mod.client.events.LegwearWetDripHandler;
+import org.cneko.toneko.common.mod.client.screens.LegwearWorkbenchScreen;
+import org.cneko.toneko.common.mod.client.screens.NekoAggregatorScreen;
 import org.cneko.toneko.common.mod.entities.*;
 import org.cneko.toneko.common.mod.entities.boss.mouflet.MoufletNekoBoss;
+import org.cneko.toneko.common.mod.recipes.ToNekoMenuTypes;
 import org.cneko.toneko.fabric.client.jei.FabricToNekoJeiPlugin;
 import org.cneko.toneko.fabric.client.model.ShengDengModelHook;
 
@@ -67,5 +71,7 @@ public class ToNekoClient implements ClientModInitializer {
         // （详见 ShengDengSpecialModel），不再需要 BuiltinItemRendererRegistry。
 
         org.cneko.toneko.common.mod.client.ToNekoClient.init();
+        MenuScreens.register(ToNekoMenuTypes.NEKO_AGGREGATOR, NekoAggregatorScreen::new);
+        MenuScreens.register(ToNekoMenuTypes.LEGWEAR_WORKBENCH, LegwearWorkbenchScreen::new);
     }
 }
