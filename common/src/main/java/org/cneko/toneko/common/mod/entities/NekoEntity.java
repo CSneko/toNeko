@@ -727,6 +727,11 @@ public abstract class NekoEntity extends AgeableMob implements GeoEntity, INeko,
         return false;
     }
 
+    @Override
+    public boolean removeWhenFarAway(double distanceToClosestPlayer) {
+        return this.getOwners().isEmpty() && super.removeWhenFarAway(distanceToClosestPlayer);
+    }
+
     /**
      * 聊过 AI 的猫娘不会被自然刷掉（远离玩家/长时间无动作的 checkDespawn）：
      * 拥有持久 AI 存储 ID（{@link #getAIStorageId()} 首次被 AI 调用时生成，NBT 持久化）
