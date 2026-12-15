@@ -147,6 +147,9 @@ public class ToNekoEvents {
      * 概率开关 ai.proactive.trigger.player_death.chance（0 = 关闭）。
      */
     private static void triggerNekoMourn(ServerPlayer player) {
+        // AI 没配置好就不触发：否则每次死亡都会发起一次必然失败的请求，
+        // 失败的提示文案还会被当成猫娘的话广播出去
+        if (!AIUtil.isConfigured()) return;
         float chance = NekoProactiveManager.getChance("player_death");
         if (chance <= 0 || player.getRandom().nextFloat() >= chance) return;
         Level level = player.level();

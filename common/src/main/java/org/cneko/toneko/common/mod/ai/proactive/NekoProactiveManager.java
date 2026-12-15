@@ -68,6 +68,8 @@ public class NekoProactiveManager {
      */
     public static void tick(NekoEntity neko) {
         if (!ConfigUtil.isAIProactiveEnabled()) return;
+        // AI 没配置好时不发起主动发言请求（否则冷却一结束就空跑一次调用）
+        if (!AIUtil.isConfigured()) return;
 
         // 猫娘主动冷却（防止频繁消耗 token）
         long now = System.currentTimeMillis();

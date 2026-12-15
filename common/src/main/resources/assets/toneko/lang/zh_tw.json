@@ -1456,6 +1456,7 @@
   "misc.toneko.ai.ghost.death_message": "你剛剛%s，靈魂化作了幽靈貓娘。",
   "misc.toneko.ai.player_death.owner": "你的主人%s死了。",
   "misc.toneko.ai.player_death.other": "附近的玩家%s死了。",
+  "misc.toneko.ai.not_configured": "§c伺服器還沒設定好AI呢（缺少API金鑰或服務商）",
   "screen.toneko.ai_disabled.title": "AI 尚未啟用",
   "screen.toneko.ai_disabled.message": "和貓娘聊天需要啟用 AI。\n點擊下方按鈕打開 AI 設定，\n在「啟用 AI」開關處開啟並填寫服務資訊。",
   "screen.toneko.ai_disabled.open_config": "打開 AI 設定",

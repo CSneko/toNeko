@@ -780,6 +780,8 @@ public abstract class NekoEntity extends AgeableMob implements GeoEntity, INeko,
 
     /** 猫娘化作幽灵后触发一次 AI 主动发言（含死因）；概率开关 ai.proactive.trigger.death.chance */
     private void triggerGhostDeathSpeak(GhostNekoEntity ghost, DamageSource damageSource, ServerLevel level) {
+        // AI 没配置好就不发言：否则会发起一次必然失败的请求，并把报错文案广播到 64 格内
+        if (!AIUtil.isConfigured()) return;
         float chance = NekoProactiveManager.getChance("death");
         if (chance <= 0 || ghost.getRandom().nextFloat() >= chance) return;
         // 发言目标：攻击者玩家 → 在线主人 → 16 格内最近玩家

@@ -696,25 +696,22 @@ public class ConfigUtil {
 
         AIServiceConfig.Builder builder = AIServiceConfig.builder(providerId);
 
-        // API key: from per-provider storage first, then flat key
-        String perProviderKey = CONFIG.getString("ai.providers." + providerId + ".key");
-        String flatKey = CONFIG.getStringOr("ai.key", "");
-        String key = getAIProviderKey(providerId);
-        if (key == null || key.isEmpty()) key = flatKey;
+        // API key: from per-provider storage first, then flat key（resolveAIKey 已 trim）
+        String key = resolveAIKey(providerId);
 
         if (isAIDebugEnabled()) {
+            String perProviderKey = CONFIG.getString("ai.providers." + providerId + ".key");
+            String flatKey = CONFIG.getStringOr("ai.key", "");
             Bootstrap.LOGGER.info("[AI-DEBUG] Config resolver: providerId={} ai.key(len)={} ai.providers.{}.key(len)={} resolvedKey(len)={}",
                     providerId,
                     flatKey != null ? flatKey.length() : 0,
                     providerId, perProviderKey != null ? perProviderKey.length() : 0,
-                    key != null ? key.length() : 0);
+                    key.length());
         }
 
-        // Trim to remove any invisible characters (newlines, spaces) from config file
-        if (key != null) key = key.trim();
         builder.apiKey(key);
 
-        if (isAIDebugEnabled() && key != null && !key.isEmpty()) {
+        if (isAIDebugEnabled() && !key.isEmpty()) {
             StringBuilder hex = new StringBuilder();
             String sample = key.length() <= 8 ? key : key.substring(0, 4) + ".." + key.substring(key.length() - 4);
             for (char c : sample.toCharArray()) {
@@ -765,6 +762,17 @@ public class ConfigUtil {
         }
 
         return builder.build();
+    }
+
+    /**
+     * 解析某服务商最终使用的 API Key：每个服务商独立存储（ai.providers.&lt;id&gt;.key）优先，
+     * 其次扁平 ai.key，最后去掉配置里可能混入的空白/换行。
+     * 请求构造与"AI 是否已配置"的判定共用这一套规则，避免两处口径不一致。
+     */
+    public static String resolveAIKey(String providerId) {
+        String key = getAIProviderKey(providerId);
+        if (key == null || key.isEmpty()) key = getAIKey();
+        return key == null ? "" : key.trim();
     }
 
     /**

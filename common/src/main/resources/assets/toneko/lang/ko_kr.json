@@ -260,6 +260,7 @@
   "misc.toneko.ai.ghost.death_message": "너는 방금 %s, 영혼이 유령 고양이소녀가 되었어.",
   "misc.toneko.ai.player_death.owner": "너의 주인 %s이(가) 죽었어.",
   "misc.toneko.ai.player_death.other": "근처의 플레이어 %s이(가) 죽었어.",
+  "misc.toneko.ai.not_configured": "§c이 서버에서는 AI가 아직 설정되지 않았어요 (API 키 또는 제공자 누락)",
   "screen.toneko.ai_disabled.title": "AI가 활성화되지 않았습니다",
   "screen.toneko.ai_disabled.message": "고양이소녀와 대화하려면 AI를 활성화해야 합니다.\n아래 버튼을 클릭하여 AI 설정을 열고,\n\"AI 활성화\" 스위치를 켜고 서비스 정보를 입력하세요.",
   "screen.toneko.ai_disabled.open_config": "AI 설정 열기",
