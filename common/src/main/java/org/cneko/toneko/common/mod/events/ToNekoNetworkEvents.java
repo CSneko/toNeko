@@ -567,6 +567,11 @@ public class ToNekoNetworkEvents {
      * 同意后执行原交配流程（tryMating）。
      */
     private static void requestMateApproval(NekoEntity neko, INeko mate, ServerPlayer requester) {
+        // AI 审批不可用时保留审批要求，不调用原交配流程。
+        if (!AIUtil.isConfigured()) {
+            requester.sendSystemMessage(Component.translatable("misc.toneko.ai.not_configured"));
+            return;
+        }
         // 历史保存用 [提示] 前缀（内部触发的交配请求，不是玩家发言）
         String hintPrefix = LanguageUtil.translatable("misc.toneko.ai.history.hint",
                 new Object[]{requester.getName().getString()});

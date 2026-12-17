@@ -1941,6 +1941,7 @@
   "misc.toneko.ai.ghost.death_message": "You just %s, and your soul became a ghost catgirl.",
   "misc.toneko.ai.player_death.owner": "Your master %s died.",
   "misc.toneko.ai.player_death.other": "A nearby player %s died.",
+  "misc.toneko.ai.not_configured": "§cAI is not configured on this server yet (missing API key or provider)",
   "screen.toneko.ai_disabled.title": "AI is not enabled",
   "screen.toneko.ai_disabled.message": "Chatting with nekos requires AI to be enabled.\nClick the button below to open AI settings,\nturn on the \"Enable AI\" toggle and fill in your service info.",
   "screen.toneko.ai_disabled.open_config": "Open AI Settings",

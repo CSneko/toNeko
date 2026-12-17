@@ -27,6 +27,7 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.*;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicLong;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.stream.Stream;
 
@@ -52,6 +53,11 @@ public class AIUtil {
      * 历史消息以 [说话人] 前缀标注，模型能区分谁说了什么。
      */
     public static final String SESSION_ID = "shared";
+
+    /** 配置缺失告警限流：同一原因 60s 内只打一条日志，避免每个 tick / 每次事件都刷屏 */
+    private static final long CONFIG_WARN_INTERVAL_MS = 60_000L;
+    private static final AtomicReference<String> lastConfigProblem = new AtomicReference<>(null);
+    private static final AtomicLong lastConfigWarnAt = new AtomicLong(0L);
 
     public static void init(){
         // 向 Player2（Elefant）发送一个简单的get请求，发现本地 AI 服务
@@ -154,6 +160,54 @@ public class AIUtil {
     }
 
     /**
+     * 发起一次真实 AI 请求所必需的最小配置是否齐备。
+     * <p>
+     * 主动发言、事件发言（玩家死亡、猫娘化作幽灵、猫娘间接话、交配请求等）
+     * 这类"非玩家主动发起"的入口必须先过这一关：没配好 AI 时既不发网络请求，
+     * 也不会把请求失败的文案当成猫娘说的话广播出去。
+     */
+    public static boolean isConfigured() {
+        return getConfigProblem() == null;
+    }
+
+    /**
+     * 返回当前无法发起请求的具体原因（英文，用于日志与命令提示）；null 表示配置可用。
+     * 判定口径与 {@link #sendMessage} 构造请求时一致：
+     * 总开关打开 → 服务商可解析 → 需要 Key 的服务商 Key 非空。
+     */
+    public static String getConfigProblem() {
+        if (!ConfigUtil.isAIEnabled()) {
+            return "AI is disabled (ai.enable = false)";
+        }
+        String rawService = ConfigUtil.getAIService();
+        String providerId = resolveProviderId(rawService);
+        if (providerId == null) {
+            return "unsupported AI service: " + rawService;
+        }
+        AIServiceProvider provider = AIServiceProviderRegistry.get(providerId);
+        if (provider == null) {
+            return "AI provider not registered: " + providerId;
+        }
+        // 本地服务（ollama / player2 / 自定义地址）允许无 Key，云端服务商必须有 Key
+        if (provider.requiresApiKey() && ConfigUtil.resolveAIKey(providerId).isEmpty()) {
+            return "missing API key for provider " + providerId
+                    + " (set ai.key or ai.providers." + providerId + ".key)";
+        }
+        return null;
+    }
+
+    /** 配置缺失告警：同一原因 60 秒内只警告一次 */
+    private static void warnConfigProblem(String problem) {
+        long now = System.currentTimeMillis();
+        if (problem.equals(lastConfigProblem.get()) && now - lastConfigWarnAt.get() < CONFIG_WARN_INTERVAL_MS) {
+            return;
+        }
+        lastConfigProblem.set(problem);
+        lastConfigWarnAt.set(now);
+        LOGGER.warn("[AI] request skipped, AI is not configured: {} — see {}", problem, ConfigUtil.AI_URL);
+    }
+
+    /**
      * Parse a legacy custom URL into host, port, endpoint, and tls components.
      * endpoint 语义与 OpenAI SDK 一致：路径为空或 "/" 时用默认端点，
      * 其他路径自动拼接 "/chat/completions"（除非已是完整端点）。
@@ -243,6 +297,15 @@ public class AIUtil {
      *                       让模型在历史中区分"提示"与真实玩家发言；null 使用默认前缀
      */
     public static void sendMessage(String nekoStorageId, UUID userUuid, String prompt, String message, MessageCallback callback, boolean ignoreCooldown, String historyPrefix){
+        // 配置不完整时直接短路：不发网络请求、不写历史，只回一条明确的提示，
+        // 避免把"服务器繁忙"当成猫娘的回答（玩家死亡发言曾踩过这个坑）
+        String configProblem = getConfigProblem();
+        if (configProblem != null) {
+            warnConfigProblem(configProblem);
+            callback.execute(new AIResponse(LanguageUtil.translatable("misc.toneko.ai.not_configured"), 400));
+            return;
+        }
+
         // 同一玩家的请求冷却（防刷屏消耗API额度），配置为0或负数时禁用
         if (!ignoreCooldown) {
             long cooldownMs = ConfigUtil.getAICooldown() * 1000L;
@@ -614,6 +677,14 @@ public class AIUtil {
      * @param historyPrefix  保存历史时的自定义前缀（如 "[提示]对Steve："），null 使用默认 [说话人] 前缀
      */
     public static void sendMessageStream(String nekoStorageId, UUID userUuid, String prompt, String message, StreamCallback callback, boolean ignoreCooldown, String historyPrefix){
+        // 配置不完整时直接短路（与 sendMessage 同一口径），不建流、不发请求
+        String configProblem = getConfigProblem();
+        if (configProblem != null) {
+            warnConfigProblem(configProblem);
+            callback.onError(new AIResponse(LanguageUtil.translatable("misc.toneko.ai.not_configured"), 400));
+            return;
+        }
+
         // 同一玩家的请求冷却（防刷屏消耗API额度），配置为0或负数时禁用
         if (!ignoreCooldown) {
             long cooldownMs = ConfigUtil.getAICooldown() * 1000L;

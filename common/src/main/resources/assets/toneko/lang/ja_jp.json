@@ -1298,6 +1298,7 @@
   "misc.toneko.ai.ghost.death_message": "あなたは今しがた%s、魂は幽霊猫娘となった。",
   "misc.toneko.ai.player_death.owner": "あなたの主人%sが死んだ。",
   "misc.toneko.ai.player_death.other": "近くのプレイヤー%sが死んだ。",
+  "misc.toneko.ai.not_configured": "§cこのサーバーではAIがまだ設定されていません（APIキーまたはプロバイダーが未設定）",
   "screen.toneko.ai_disabled.title": "AIが有効になっていません",
   "screen.toneko.ai_disabled.message": "猫娘とチャットするにはAIを有効にする必要があります。\n下のボタンをクリックしてAI設定を開き、\n「AIを有効にする」スイッチをオンにしてサービス情報を入力してください。",
   "screen.toneko.ai_disabled.open_config": "AI設定を開く",

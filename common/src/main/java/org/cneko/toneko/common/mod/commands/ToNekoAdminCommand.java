@@ -473,6 +473,13 @@ public class ToNekoAdminCommand {
             source.sendSystemMessage(Component.translatable("messages.toneko.ai.not_enabled"));
             return 0;
         }
+        // 配置不完整（如缺 API Key）时把原因说清楚，别让管理员对着"服务器繁忙"猜
+        String configProblem = AIUtil.getConfigProblem();
+        if (configProblem != null) {
+            source.sendSystemMessage(Component.translatable("misc.toneko.ai.not_configured"));
+            source.sendSystemMessage(Component.literal("§7" + configProblem));
+            return 0;
+        }
 
         String providerId = ConfigUtil.getAIService();
         AIServiceProvider provider = AIServiceProviderRegistry.get(providerId);

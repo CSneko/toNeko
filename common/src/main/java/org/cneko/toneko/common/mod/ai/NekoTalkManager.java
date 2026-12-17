@@ -155,6 +155,8 @@ public final class NekoTalkManager {
     /** 延迟后的回话：先校验再调 AI，像玩家一样走现有链路 */
     private static void doReply(NekoEntity speaker, NekoEntity target, String text) {
         pendingReplies.remove(target.getUUID());
+        // AI 没配置好就不再发起接话请求（对话链到此为止，其他玩法不受影响）
+        if (!AIUtil.isConfigured()) return;
         if (!Messaging.canSpeak(speaker) || !Messaging.canSpeak(target)) return;
         // 说话者或回话者已死亡/移除 → 取消（没听到）
         if (!speaker.isAlive() || speaker.isRemoved()) return;
