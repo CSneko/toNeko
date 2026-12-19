@@ -16,12 +16,12 @@
     {
       "type": "patchouli:text",
       "title": "Despair State",
-      "text": "When Mouflet's HP reaches 0, she $(#FF69B4)does not simply die$()...$(br2)She enters a terrifying self-destruct sequence:$(li)Heals to $(#FF69B4)50 HP$()$(li)Attack power $(#FF69B4)+20$() — she becomes a super-damage-dealer$(li)Armor $(#FF69B4)-10$() — but you'll be dead soon anyway$(li)$(#FF69B4)3.75× TNT explosion$(), draining player saturation$(li)Continuously $(#FF69B4)clears her own debuffs$() — all CC rendered useless$(li)$(#FF69B4)After 20 seconds — 9× TNT ultimate self-destruct$()"
+      "text": "The first lethal hit restores wild Mouflet to 50 HP, triggers a power 3.75 explosion and empties nearby hunger bars. She suffers Weakness and loses beneficial effects. If still alive after 20 seconds, she explodes again at power 9."
     },
     {
       "type": "patchouli:text",
       "title": "Surviving Despair",
-      "text": "Your options when facing a desperate Mouflet:$(br2)$(li)$(#FF69B4)Run$() — get out of the blast radius within 20 seconds; if she doesn't chase, you live$(li)$(#FF69B4)Hide$() — find cover, dig a hole, use a shield — 9× TNT is no joke$(li)$(#FF69B4)Fight$() — if you have absolute confidence in your gear and dodging skills... but honestly, not recommended$(br2)$(#FFB6C1)Remember: a spoiled cat's tantrum is scarier than any monster!$()"
+      "text": "Take cover and stay away from the edge. If you can bring her below 40 HP during the countdown, you can still save her with a combat contract. Signing cancels the blast. Companions never self-destruct."
     }
   ]
 }

@@ -1278,11 +1278,14 @@ public abstract class NekoEntity extends AgeableMob implements GeoEntity, INeko,
 
         });
         controllers.add(main);
-        // 表现动画控制器：一次性/循环表情动画，由动作系统与触发反应通过
-        // NekoExpressAnimPayload 触发（服务端 playExpressAnim），播放完回落到 idle
-        controllers.add(new AnimationController<>("express", 5, state ->
-                state.setAndContinue(DefaultAnimations.IDLE))
-                .triggerableAnim("wave", RawAnimation.begin().thenPlay("express.wave"))
+        registerExpressions(controllers, new AnimationController<>("express", 5, state ->
+                state.setAndContinue(DefaultAnimations.IDLE)));
+    }
+
+    /** Share the expression keys used by NekoExpressAnimPayload across different rigs. */
+    protected void registerExpressions(AnimatableManager.ControllerRegistrar controllers,
+                                       AnimationController<NekoEntity> express) {
+        controllers.add(express.triggerableAnim("wave", RawAnimation.begin().thenPlay("express.wave"))
                 .triggerableAnim("hug", RawAnimation.begin().thenPlay("express.hug"))
                 .triggerableAnim("pet_request", RawAnimation.begin().thenPlay("express.pet_request"))
                 .triggerableAnim("happy_jump", RawAnimation.begin().thenPlay("express.happy_jump"))

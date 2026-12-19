@@ -28,7 +28,7 @@ public class NekoAttackGoal extends Goal {
     private static final double TARGETING_RANGE = 100.0;
     /** 自主狩猎扫描节流：100 格范围扫描较贵，每 TARGET_SCAN_INTERVAL tick 才做一次 */
     private static final int TARGET_SCAN_INTERVAL = 10;
-    private static final double RANGED_MAINTAIN_DISTANCE = 10.0; // 远程战斗理想距离
+    protected static final double MIN_RANGED_DISTANCE = 5.0;
     protected int attackCooldown;
     protected int seeTime; // 记录看到目标的时间
     protected int attackInterval = 20; // 基础攻击间隔
@@ -105,9 +105,13 @@ public class NekoAttackGoal extends Goal {
         return neko.hasLineOfSight(target) || neko.distanceToSqr(target) < MELEE_ATTACK_RANGE * MELEE_ATTACK_RANGE * 4;
     }
 
+    protected double pursuitSpeed(double multiplier) {
+        return neko.getAttributeValue(Attributes.MOVEMENT_SPEED) * multiplier;
+    }
+
     @Override
     public void start() {
-        neko.getNekoBrain().submitMove(target, neko.getAttributeValue(Attributes.MOVEMENT_SPEED)*1.2, BehaviorPriority.COMBAT, this); // 提高移动速度
+        neko.getNekoBrain().submitMove(target, pursuitSpeed(1.2), BehaviorPriority.COMBAT, this); // 提高移动速度
         attackCooldown = 0;
         seeTime = 0;
         neko.setAggressive(true); // 设置为敌对状态
@@ -158,21 +162,18 @@ public class NekoAttackGoal extends Goal {
                 // 远程策略：仅在距离过近时后退
                 if (distanceSqr > RANGED_ATTACK_RANGE * RANGED_ATTACK_RANGE) {
                     // 距离过远，向目标移动
-                    neko.getNekoBrain().submitMove(target, neko.getAttributeValue(Attributes.MOVEMENT_SPEED)*1.2, BehaviorPriority.COMBAT, this);
+                    neko.getNekoBrain().submitMove(target, pursuitSpeed(1.2), BehaviorPriority.COMBAT, this);
                 } else {
-                    // 计算当前距离与保持距离的比例
-                    double currentDistance = Math.sqrt(distanceSqr);
-                    if (currentDistance < RANGED_MAINTAIN_DISTANCE * 0.5) {
-                        // 目标距离小于保持距离的50%，才后退
+                    if (distanceSqr < MIN_RANGED_DISTANCE * MIN_RANGED_DISTANCE) {
                         moveAwayFromTarget(2.0);
                     } else {
                         // 在理想距离内，停止移动
-                        neko.getNekoBrain().stopMoving(this);
+                        neko.getNekoBrain().cancelMove(this);
                     }
                 }
             } else { // 近战策略
                 if (distanceSqr > MELEE_ATTACK_RANGE * MELEE_ATTACK_RANGE) {
-                    neko.getNekoBrain().submitMove(target, neko.getAttributeValue(Attributes.MOVEMENT_SPEED)*1.2, BehaviorPriority.COMBAT, this);
+                    neko.getNekoBrain().submitMove(target, pursuitSpeed(1.2), BehaviorPriority.COMBAT, this);
                 } else {
                     neko.getNavigation().stop();
                 }
@@ -180,7 +181,7 @@ public class NekoAttackGoal extends Goal {
         } else {
             // 目标不可见时的移动策略
             if (distanceSqr > MELEE_ATTACK_RANGE * MELEE_ATTACK_RANGE) {
-                neko.getNavigation().moveTo(target, neko.getAttributeValue(Attributes.MOVEMENT_SPEED)*1.1);
+                neko.getNavigation().moveTo(target, pursuitSpeed(1.1));
             }
         }
         // 移动逻辑结束

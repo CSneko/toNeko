@@ -6,12 +6,12 @@
   "pages": [
     {
       "type": "patchouli:text",
-      "text": "Defeating Mouflet isn't your only option — you can also $(#FF69B4)tame her$()!$(br2)Imagine this: the boss that once grabbed you and threw you to the ground is now your exclusive mount, pet, and companion. Taming her brings not only powerful support, but a unique sense of achievement~"
+      "text": "$(#FF69B4)Peaceful contract$()$(br2)Right-click empty-handed. Pay three cooked cod or salmon in any combination, or haggle her down to one. Offer an amethyst shard to pledge loyalty. Right-click with a contract for 30 levels. Affection starts at 35. She remembers each guest separately. Challenging her resets your progress."
     },
     {
       "type": "patchouli:text",
-      "title": "Taming Requirements",
-      "text": "To tame Mouflet, you must satisfy both conditions:$(br2)$(li)Her HP must be $(#FF69B4)below 40$() — beat her down but don't kill her$(li)You must have $(#FF69B4)5 or more catnip$() in your inventory$(br2)Once conditions are met, use the catnip to tame her.$(br2)$(#FF69B4)Note:$() taming is not guaranteed — prepare to try multiple times, or bring extra catnip."
+      "title": "Combat contract",
+      "text": "Reduce her health $(#FF69B4)below 40$(), then right-click with a contract. Signing costs 5 catnip and 30 levels. Affection starts at 10.$(br2)Bring extra catnip. She may steal some in combat and forget what she was doing."
     },
     {
       "type": "patchouli:text",

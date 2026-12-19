@@ -123,7 +123,7 @@ Nekos come in different variants, including Adventurer Neko, Ghost Neko, Crystal
 
 Every neko has a level and affection. Their level grows through interaction, combat, exploration, and more, making them stronger and stronger nya~ A neko who has talked with AI or has an owner doesn't just disappear when she dies — she becomes a Ghost Neko and keeps accompanying you nya... (the kind that talks)
 
-There's also a powerful **Mouflet Boss** waiting for you to challenge! It steals your items, flies around while attacking, acts cute, charms you, and carries you up into the sky — not easy to deal with! But if you're strong enough, you can tame it with a Contract and ride it through the skies nya~
+Look up for **Mouflet’s sky castle**. This scatterbrained little succubus crowned herself queen and demands three portions of fish. Right-click empty-handed and see if she’ll count the head, body and tail separately. Offer an amethyst shard, then use a contract and 30 levels to recruit her peacefully. For a fight, question her crown or touch her precious glass beads!
 
 ## Accessories
 toNeko adds several accessories (neko ears, tail, paws, legwear, etc.) that you can find in the creative inventory. Of course, they're all craftable. Accessories can be worn directly in armor slots, and if you have [trinkets](https://modrinth.com/mod/trinkets) (Fabric) or [curios](https://modrinth.com/mod/curios) (NeoForge) installed, they can go in accessory slots too (ears → head slot, tail → back slot, paws → generic curio slot, legwear → socks slot). On NeoForge the mod grants players 4 accessory slots (head / back / curio / socks); add more via the `slots` list in the Curios config if you like.

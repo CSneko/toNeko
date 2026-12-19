@@ -6,7 +6,7 @@
   "pages": [
     {
       "type": "patchouli:text",
-      "text": "Mouflet has three active skills, each with a $(#FF69B4)40-second cooldown$(). Her skill cycle has a clear rhythm — after each skill, she enters a brief vulnerability window, which is your best time to counterattack!"
+      "text": "Every 40 seconds Mouflet picks a skill. Watch for angry particles above her head. She can charm her own reflection or burst into real tears while pretending to cry. When flustered, she stops attacking and takes extra damage."
     },
     {
       "type": "patchouli:text",
@@ -21,7 +21,7 @@
     {
       "type": "patchouli:text",
       "title": "Grab-and-Fly",
-      "text": "$(#FF69B4)\"Fly!\"$()$(br2)The most dangerous skill — Mouflet $(#FF69B4)grabs a player and flies into the air$(), releasing them after 5 seconds.$(br2)The fall damage can be fatal, especially since she can fly quite high.$(br2)Survival strategies:$(li)Have $(item)Ender Pearls$() or a $(item)Water Bucket$() ready for landing$(li)Wear boots with Feather Falling enchantment$(li)Or — spend those 5 seconds praying she didn't fly too high"
+      "text": "She can grab a nearby player and drop them after 5 seconds. Keep a water bucket or ender pearl ready!$(br2)Half the time she gets scared after 2 seconds, lets go early and gives both of you Slow Falling."
     }
   ]
 }

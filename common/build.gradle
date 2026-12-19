@@ -98,3 +98,13 @@ tasks.register('mushroomClientRegressionTest', JavaExec) {
     doFirst { workingDir.mkdirs() }
 }
 tasks.named('check') { dependsOn 'mushroomRulesTest', 'coffeeWorldgenCodecTest', 'mushroomNativeRegressionTest', 'mushroomSporeRegressionTest', 'mushroomBedRestRegressionTest', 'mushroomCompanionRegressionTest', 'mushroomClientRegressionTest' }
+
+tasks.register('moufletCourtTest', JavaExec) {
+    dependsOn worldgenTestClasses
+    classpath = sourceSets.worldgenTest.runtimeClasspath
+    mainClass = 'org.cneko.toneko.common.mod.entities.boss.mouflet.MoufletCourtTest'
+    args file('src/main/resources/data/toneko/structure/mouflet_castle.nbt').absolutePath
+    workingDir layout.buildDirectory.dir('moufletCourtTest').get().asFile
+    doFirst { workingDir.mkdirs() }
+}
+tasks.named('check') { dependsOn 'moufletCourtTest' }

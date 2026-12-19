@@ -1,0 +1,9 @@
+{
+  "structures": [{ "structure": "toneko:mouflet_castle", "weight": 1 }],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 48,
+    "separation": 24,
+    "salt": 35715427
+  }
+}

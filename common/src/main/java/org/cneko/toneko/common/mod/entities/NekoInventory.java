@@ -1,5 +1,7 @@
 package org.cneko.toneko.common.mod.entities;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.Leashable;
+import org.cneko.toneko.common.mod.util.NbtBridge;
 
 import com.google.common.collect.ImmutableList;
 import java.util.Iterator;
@@ -427,33 +429,20 @@ public class NekoInventory implements Container, Nameable {
     }
 
     public ListTag save(ListTag listTag) {
-        int i;
-        CompoundTag compoundTag;
-        for(i = 0; i < this.items.size(); ++i) {
-            if (!this.items.get(i).isEmpty()) {
-                compoundTag = new CompoundTag();
-                compoundTag.putByte("Slot", (byte)i);
-                listTag.add(org.cneko.toneko.common.mod.util.NbtBridge.encodeStack(this.neko.registryAccess(), this.items.get(i)));
-            }
-        }
-
-        for(i = 0; i < this.armor.size(); ++i) {
-            if (!this.armor.get(i).isEmpty()) {
-                compoundTag = new CompoundTag();
-                compoundTag.putByte("Slot", (byte)(i + 100));
-                listTag.add(org.cneko.toneko.common.mod.util.NbtBridge.encodeStack(this.neko.registryAccess(), this.armor.get(i)));
-            }
-        }
-
-        for(i = 0; i < this.offhand.size(); ++i) {
-            if (!this.offhand.get(i).isEmpty()) {
-                compoundTag = new CompoundTag();
-                compoundTag.putByte("Slot", (byte)(i + 150));
-                listTag.add(org.cneko.toneko.common.mod.util.NbtBridge.encodeStack(this.neko.registryAccess(), this.offhand.get(i)));
-            }
-        }
-
+        saveSlots(listTag, items, 0);
+        saveSlots(listTag, armor, 100);
+        saveSlots(listTag, offhand, 150);
         return listTag;
+    }
+
+    private void saveSlots(ListTag list, List<ItemStack> stacks, int offset) {
+        for (int i = 0; i < stacks.size(); i++) {
+            ItemStack stack = stacks.get(i);
+            if (stack.isEmpty()) continue;
+            CompoundTag entry = NbtBridge.encodeStack(neko.registryAccess(), stack).asCompound().orElseThrow();
+            entry.putByte("Slot", (byte) (offset + i));
+            list.add(entry);
+        }
     }
 
     public void load(ListTag listTag) {
@@ -463,8 +452,21 @@ public class NekoInventory implements Container, Nameable {
 
         for(int i = 0; i < listTag.size(); ++i) {
             CompoundTag compoundTag = listTag.getCompoundOrEmpty(i);
+            ItemStack itemStack = NbtBridge.decodeStack(neko.registryAccess(), compoundTag);
+            if (!compoundTag.contains("Slot")) {
+                // Older saves omitted every slot. Recover the remaining stacks in order.
+                var equipment = itemStack.get(DataComponents.EQUIPPABLE);
+                if (equipment != null && equipment.slot().getType() == EquipmentSlot.Type.HUMANOID_ARMOR
+                        && armor.get(equipment.slot().getIndex()).isEmpty()) {
+                    armor.set(equipment.slot().getIndex(), itemStack);
+                } else {
+                    int free = getFreeSlot();
+                    if (free >= 0) items.set(free, itemStack);
+                    else if (offhand.getFirst().isEmpty()) offhand.set(0, itemStack);
+                }
+                continue;
+            }
             int j = compoundTag.getByteOr("Slot", (byte)0) & 255;
-            ItemStack itemStack = org.cneko.toneko.common.mod.util.NbtBridge.decodeStack(this.neko.registryAccess(), compoundTag);
             //noinspection ConstantValue
             if (j >= 0 && j < this.items.size()) {
                 this.items.set(j, itemStack);

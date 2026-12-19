@@ -25,6 +25,7 @@ import org.cneko.toneko.common.mod.api.EntityPoseManager;
 import org.cneko.toneko.common.mod.api.PoseStateSync;
 import org.cneko.toneko.common.mod.entities.INeko;
 import org.cneko.toneko.common.mod.entities.NekoEntity;
+import org.cneko.toneko.common.mod.entities.boss.mouflet.MoufletCourt;
 import org.cneko.toneko.common.mod.misc.Messaging;
 import org.cneko.toneko.common.mod.misc.ToNekoAttributes;
 import org.cneko.toneko.common.mod.util.EntityUtil;
@@ -47,6 +48,7 @@ public class NekoCommand {
         CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> {
             dispatcher.register(literal("neko")
                     .requires(CommandSourceStack::isPlayer)
+                    .then(MoufletCourt.command())
                     .then(literal("help")
                             .requires(source -> PermissionUtil.has(source, Permissions.COMMAND_NEKO_HELP))
                             .executes(NekoCommand::helpCommand)

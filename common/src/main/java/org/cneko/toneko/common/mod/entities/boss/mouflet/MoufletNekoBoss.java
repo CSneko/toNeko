@@ -1,5 +1,10 @@
 package org.cneko.toneko.common.mod.entities.boss.mouflet;
 
+import com.geckolib.animatable.manager.AnimatableManager;
+import com.geckolib.animation.AnimationController;
+import com.geckolib.animation.RawAnimation;
+import com.geckolib.animation.object.PlayState;
+import com.geckolib.constant.DefaultAnimations;
 import lombok.Getter;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ParticleTypes;
@@ -24,6 +29,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.PlayerRideable;
+import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
@@ -35,6 +41,7 @@ import net.minecraft.world.level.Level;
 import org.cneko.toneko.common.mod.effects.ToNekoEffects;
 import org.cneko.toneko.common.mod.entities.INeko;
 import org.cneko.toneko.common.mod.entities.NekoEntity;
+import org.cneko.toneko.common.mod.entities.SeatEntity;
 import org.cneko.toneko.common.mod.entities.boss.NekoBoss;
 import org.cneko.toneko.common.mod.items.ToNekoItems;
 import org.cneko.toneko.common.mod.misc.ToNekoAttributes;
@@ -42,67 +49,23 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
-import java.util.Objects;
+import java.util.HashSet;
+import java.util.Set;
+import java.util.UUID;
+
+import static org.cneko.toneko.common.mod.entities.boss.mouflet.MoufletCourt.line;
 
 import static org.cneko.toneko.common.mod.util.TextUtil.randomTranslatabledComponent;
 
-/**
- graph TD
-    %% 战斗系统
-    A[战斗开始] --> B{被动检测}
-    B -->|半径32格有箱子| C[锁定所有箱子]
-    B -->|检测玩家物品| D[偷窃机制]
-
-    A --> E[攻击决策]
-    E --> F{满足武器条件?}
-    F -->|是| G[使用武器攻击]
-    F -->|否| H[徒手攻击10点]
-    G --> I{远程武器?}
-    I -->|是| J[检查弹药并射击]
-    I -->|否| K[近战攻击]
-
-    L[主动技能CD] --> M{随机选择}
-    M --> N[撒娇]
-    N --> O["▪播放语音+文字+动作<br>▪减伤60%+清除debuff"]
-    M --> P[魅惑]
-    P --> Q["▪血条消失+停止攻击<br>▪潜行移动速度+30%"]
-
-    %% 偷窃机制
-    D --> R{偷窃条件}
-    R -->|血量<80% CD5s| S[偷食物]
-    R -->|血量<60% 武器伤害>10 CD20s| T[偷武器/工具]
-
-    %% 防御系统
-    U[受到伤害] --> V{单次>6伤害?}
-    V -->|是| W[触发防御架势]
-    W --> X["▪抗性IV(15s)<br>▪伤害反弹80%(10s)"]
-    X --> Y[攻击者失去8饱食和50能量]
-    V -->|否| Z[正常受伤]
-
-    %% 收服系统
-    AA[血量检测] --> AB{<40hp?}
-    AB -->|是且猫薄荷≥10| AC[▪可收服状态<br>▪撒娇技能]
-    AC --> AD[手持契约物品右击]
-    AD --> AE["▪血量100→40<br>▪攻击10→3<br>▪体型3x→2x<br>▪速度3x→1.5x"]
-    AE --> AF[收服]
-    AB -->|是但未达标| AG[逃跑]
-
-    %% 绝望状态
-    AH[致命伤害] --> AI[触发绝望]
-    AI --> AJ["▪不死图腾+回50hp<br>▪攻击+20 防御-10"]
-    AJ --> AK["▪TNT×3.75爆炸"]
-    AK --> AL[清空玩家饥饿]
-    AL --> AM["▪持续清除buff+虚弱III"]
-    AM --> AN[20秒后自爆]
-    AN --> AO["▪TNT×9爆炸"]
-
-    %% 宠物模式
-    AF --> AP[▪行为与武备猫娘一致<br>▪额外的语音和文案]
-```
- */
+/** A self-appointed sky queen. Guests can earn a contract or challenge her for the treasury. */
 public class MoufletNekoBoss extends NekoEntity implements NekoBoss, PlayerRideable {
     public static final List<String> NEKO_SKINS = List.of("mouflet");
-    public int eatenCatnip = 0; // 吃猫薄荷的次数
+    final MoufletCourt court = new MoufletCourt();
+    private final Set<UUID> nearbyGuests = new HashSet<>();
+    private int dazedTicks;
+    private boolean afraidOfHeights;
+    private boolean peacefulContract;
+    private static final int CONTRACT_LEVELS = 30;
     private int defenseStanceTicks = 0; // 防御架势剩余tick数
     private int thornsTicks = 0;        // 反弹剩余tick数
     private boolean despairTriggered = false; // 是否触发了绝望状态
@@ -151,6 +114,30 @@ public class MoufletNekoBoss extends NekoEntity implements NekoBoss, PlayerRidea
 
     public static final EntityDataAccessor<Boolean> PET_MODE = SynchedEntityData.defineId(MoufletNekoBoss.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Integer> AFFECTION_ID = SynchedEntityData.defineId(MoufletNekoBoss.class, EntityDataSerializers.INT);
+
+    private static final EntityDataAccessor<Byte> PERFORMANCE =
+            SynchedEntityData.defineId(MoufletNekoBoss.class, EntityDataSerializers.BYTE);
+    private Performance reaction = Performance.NORMAL;
+    private int reactionTicks;
+
+    enum Performance {
+        NORMAL("misc.idle", "normal"), PROUD("queen.proud", "proud"), PUZZLED("queen.puzzled", "puzzled"),
+        CHARM("queen.charm", "proud"), SPOIL("queen.spoil", "pout"), FUMBLE("queen.fumble", "silly"),
+        CARRY("queen.carry", "proud"), FLY("queen.fly", "normal");
+
+        static final Performance[] ALL = values();
+        final RawAnimation body;
+        final RawAnimation face;
+
+        Performance(String clip, String expression) {
+            body = clip.equals("queen.fumble") ? RawAnimation.begin().thenPlayAndHold(clip)
+                    : RawAnimation.begin().thenLoop(clip);
+            face = RawAnimation.begin().thenLoop("face." + expression);
+        }
+    }
+
+    private static final RawAnimation BLINK = RawAnimation.begin().thenLoop("face.blink");
+    private static final RawAnimation SIT = RawAnimation.begin().thenLoop("misc.sit");
 
     private final ServerBossEvent bossEvent =
             new ServerBossEvent(java.util.UUID.randomUUID(), this.getDisplayName(),
@@ -203,6 +190,55 @@ public class MoufletNekoBoss extends NekoEntity implements NekoBoss, PlayerRidea
         super.defineSynchedData(builder);
         builder.define(PET_MODE, false);
         builder.define(AFFECTION_ID, 0);
+        builder.define(PERFORMANCE, (byte) 0);
+    }
+
+    @Override
+    public String getDefaultSkin() {
+        return "mouflet";
+    }
+
+    void react(Performance pose, int ticks) {
+        reaction = pose;
+        reactionTicks = ticks;
+    }
+
+    // Only sync changes. Players who join in the middle of a skill also see the current pose.
+    private void updatePerformance() {
+        Performance pose;
+        if (dazedTicks > 0) pose = Performance.FUMBLE;
+        else if (grabbedPlayer != null) pose = Performance.CARRY;
+        else if (isCharmed) pose = Performance.CHARM;
+        else if (spoilTicks > 0) pose = Performance.SPOIL;
+        else if (!onGround() && !isInWater() && (isVehicle() || isNoGravity() || isFighting()
+                || hasEffect(MobEffects.SLOW_FALLING))) pose = Performance.FLY;
+        else pose = reactionTicks > 0 ? reaction : Performance.NORMAL;
+        if (reactionTicks > 0) reactionTicks--;
+        entityData.set(PERFORMANCE, (byte) pose.ordinal());
+    }
+
+    @Override
+    public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
+        controllers.add(new AnimationController<MoufletNekoBoss>("main", 4, state -> {
+            Performance pose = Performance.ALL[entityData.get(PERFORMANCE)];
+            if (pose != Performance.NORMAL) return state.setAndContinue(pose.body);
+            if (isSitting() || getVehicle() instanceof SeatEntity seat && seat.isTeaSeat()) {
+                return state.setAndContinue(SIT);
+            }
+            if (isUnderWater() || getPose() == Pose.SWIMMING) {
+                return state.setAndContinue(isUnderWater() && state.isMoving()
+                        ? DefaultAnimations.SWIM : DefaultAnimations.CRAWL);
+            }
+            if (!state.isMoving()) return state.setAndContinue(DefaultAnimations.IDLE);
+            return state.setAndContinue(getDeltaMovement().lengthSqr() > .04 ? DefaultAnimations.RUN : DefaultAnimations.WALK);
+        }));
+        // No idle fallback on this overlay. Idle would override the wing joints in flight.
+        registerExpressions(controllers, new AnimationController<>("express", 4, state -> PlayState.STOP));
+        controllers.add(new AnimationController<MoufletNekoBoss>("face", 0, state -> {
+            Performance pose = Performance.ALL[entityData.get(PERFORMANCE)];
+            boolean blink = pose == Performance.NORMAL && (tickCount + getId()) % 83 < 3;
+            return state.setAndContinue(blink ? BLINK : pose.face);
+        }));
     }
 
     // ============================================================
@@ -225,46 +261,88 @@ public class MoufletNekoBoss extends NekoEntity implements NekoBoss, PlayerRidea
         return 0;
     }
 
-        @Override
+    @Override
     protected void readAdditionalSaveData(net.minecraft.world.level.storage.ValueInput in) {
         super.readAdditionalSaveData(in);
-        this.readExtraData(org.cneko.toneko.common.mod.util.NbtBridge.read(in));
+        if ("aquarter".equals(getSkin())) setSkin(getDefaultSkin());
+        // Older saves stored the boss payload under the same key as the base inventory and owners.
+        CompoundTag data = in.read("Mouflet", CompoundTag.CODEC)
+                .orElseGet(() -> org.cneko.toneko.common.mod.util.NbtBridge.read(in));
+        setPetMode(data.getBooleanOr("PetMode", false));
+        peacefulContract = data.getBooleanOr("PeacefulContract", false);
+        entityData.set(AFFECTION_ID, data.getIntOr("Affection", 0));
+        spoilTicks = data.getIntOr("SpoilTicks", 0);
+        vulnerabilityTicks = data.getIntOr("VulnTicks", 0);
+        vulnerabilityMultiplier = data.getFloatOr("VulnMult", 1f);
+        despairTriggered = !isPetMode() && data.contains("DespairTicks");
+        despairTicks = data.getIntOr("DespairTicks", 0);
+        court.load(data);
     }
 
-    private void readExtraData(@NotNull CompoundTag compound) {        if (compound.contains("PetMode")) {
-            this.setPetMode(compound.getBooleanOr("PetMode", false));
-        }
-        if (compound.contains("SpoilTicks")) {
-            this.spoilTicks = compound.getIntOr("SpoilTicks", 0);
-        }
-        if (compound.contains("VulnTicks")) {
-            this.vulnerabilityTicks = compound.getIntOr("VulnTicks", 0);
-            this.vulnerabilityMultiplier = compound.getFloatOr("VulnMult", 0f);
-        }
-        if (compound.contains("Affection")) {
-            this.entityData.set(AFFECTION_ID, compound.getIntOr("Affection", 0));
-        }
-    }
-        @Override
+    @Override
     protected void addAdditionalSaveData(net.minecraft.world.level.storage.ValueOutput out) {
         super.addAdditionalSaveData(out);
         CompoundTag data = new CompoundTag();
-        this.writeExtraData(data);
-        org.cneko.toneko.common.mod.util.NbtBridge.store(data, out);
+        data.putBoolean("PetMode", isPetMode());
+        data.putBoolean("PeacefulContract", peacefulContract);
+        data.putInt("Affection", getAffection());
+        data.putInt("SpoilTicks", spoilTicks);
+        data.putInt("VulnTicks", vulnerabilityTicks);
+        data.putFloat("VulnMult", vulnerabilityMultiplier);
+        if (despairTriggered) data.putInt("DespairTicks", despairTicks);
+        if (!isPetMode()) court.save(data);
+        out.store("Mouflet", CompoundTag.CODEC, data);
     }
 
-    private void writeExtraData(@NotNull CompoundTag compound) {        compound.putBoolean("PetMode", this.isPetMode());
-        compound.putInt("SpoilTicks", this.spoilTicks);
-        compound.putInt("VulnTicks", this.vulnerabilityTicks);
-        compound.putFloat("VulnMult", this.vulnerabilityMultiplier);
-        compound.putInt("Affection", getAffection());
+    boolean acceptsVisitors() {
+        return isAlive() && !isPetMode() && !despairTriggered && !isFighting()
+                && !distracted();
+    }
+
+    private void greetVisitors(ServerLevel level) {
+        Set<UUID> present = new HashSet<>();
+        for (ServerPlayer player : level.getEntitiesOfClass(ServerPlayer.class, getBoundingBox().inflate(16))) {
+            if (!player.isAlive() || player.isSpectator()) continue;
+            present.add(player.getUUID());
+            if (nearbyGuests.contains(player.getUUID()) || !hasLineOfSight(player)) continue;
+            nearbyGuests.add(player.getUUID());
+            react(Performance.PROUD, 40);
+            player.sendSystemMessage(line(court.stage(player.getUUID()) == MoufletCourt.Stage.STRANGER
+                    ? "welcome" : "return"));
+        }
+        nearbyGuests.retainAll(present);
+    }
+
+    public void challenge(Player player, String reason) {
+        if (isPetMode() || !isAlive() || player.isSpectator()) return;
+        if (player == getTarget()) return;
+        player.sendSystemMessage(line(reason));
+        react(Performance.PROUD, 25);
+        skillCooldown = Math.max(skillCooldown, 60);
+        setHatredTarget(player, HATRED_DEFAULT_DURATION);
+    }
+
+    boolean distracted() {
+        return isCharmed || dazedTicks > 0 || grabbedPlayer != null;
+    }
+
+    void fumble(String key, int ticks) {
+        dazedTicks = ticks;
+        vulnerabilityTicks = ticks;
+        vulnerabilityMultiplier = VULN_CHARM_MULT;
+        thornsTicks = 0;
+        removeEffect(MobEffects.RESISTANCE);
+        getNavigation().stop();
+        if (level() instanceof ServerLevel server) {
+            server.sendParticles(ParticleTypes.ANGRY_VILLAGER, getX(), getY() + getBbHeight(), getZ(),
+                    6, 0.5, 0.25, 0.5, 0.01);
+            server.getEntitiesOfClass(ServerPlayer.class, getBoundingBox().inflate(32))
+                    .forEach(p -> p.sendSystemMessage(line(key)));
+        }
     }
 
     public boolean isFighting() {
-        if (this.attackGoal == null) {
-            return false;
-        }
-        return this.attackGoal.getTarget()!=null;
+        return getTarget() != null || (attackGoal != null && attackGoal.getTarget() != null);
     }
 
     /**
@@ -278,7 +356,8 @@ public class MoufletNekoBoss extends NekoEntity implements NekoBoss, PlayerRidea
             return;
         }
         if (this.hatredTarget == null) return;
-        if (!this.hatredTarget.isAlive() || this.hatredCooldown <= 0) {
+        if (!this.hatredTarget.isAlive() || this.hatredCooldown <= 0 || this.distanceToSqr(hatredTarget) > 64 * 64
+                || hatredTarget.level() != level() || hatredTarget instanceof Player player && player.isSpectator()) {
             clearHatred();
             return;
         }
@@ -289,6 +368,7 @@ public class MoufletNekoBoss extends NekoEntity implements NekoBoss, PlayerRidea
     @Override
     protected void setHatredTarget(LivingEntity target, int duration) {
         if (isPetMode()) return;
+        court.forget(target.getUUID());
         super.setHatredTarget(target, duration);
     }
 
@@ -402,12 +482,12 @@ public class MoufletNekoBoss extends NekoEntity implements NekoBoss, PlayerRidea
             }
 
             // 单次伤害大于5，触发防御架势（脆弱窗口期内不触发）
-            if (amount > 5.0f && defenseStanceTicks <= 0 && vulnerabilityTicks <= 0) {
+            if (!isPetMode() && amount > 5.0f && defenseStanceTicks <= 0 && vulnerabilityTicks <= 0) {
                 this.defenseStanceTicks = 15 * 20; // 15秒
                 this.thornsTicks = 10 * 20;        // 10秒
                 // 抗性IV
                 this.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, defenseStanceTicks, 3));
-                // TODO 发送触发特效/消息
+                serverLevel.sendParticles(ParticleTypes.ENCHANTED_HIT, getX(), getY() + 1, getZ(), 24, 1, 1, 1, 0.15);
             }
             // 反弹伤害
             if (thornsTicks > 0 && source.getEntity() instanceof net.minecraft.world.entity.player.Player player) {
@@ -443,7 +523,7 @@ public class MoufletNekoBoss extends NekoEntity implements NekoBoss, PlayerRidea
     @Override
     public void setCustomName(@Nullable Component name) {
         super.setCustomName(name);
-        if (bossEvent!=null) {
+        if (bossEvent != null) {
             bossEvent.setName(this.getDisplayName());
         }
     }
@@ -459,6 +539,13 @@ public class MoufletNekoBoss extends NekoEntity implements NekoBoss, PlayerRidea
     @Override
     public void tick() {
         super.tick();
+
+        if (!(level() instanceof ServerLevel server)) return;
+        if (defenseStanceTicks > 0) defenseStanceTicks--;
+        if (thornsTicks > 0) thornsTicks--;
+        if (dazedTicks > 0) dazedTicks--;
+        if (tickCount % 20 == 0 && acceptsVisitors()) greetVisitors(server);
+        updatePerformance();
 
         bossEvent.setProgress(this.getHealth() / this.getMaxHealth());
 
@@ -490,28 +577,27 @@ public class MoufletNekoBoss extends NekoEntity implements NekoBoss, PlayerRidea
                 this.getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(0.143); // +30%
             }
         } else {
-            this.getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(0.11); // 恢复正常速度
+            this.getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(isPetMode() ? 0.12 : 0.11); // 恢复正常速度
         }
 
-        if (grabbedPlayer != null && grabbedPlayer.isPassenger() && grabFlyTicks < 100) {
-            // 5秒快速升高
-            this.setDeltaMovement(this.getDeltaMovement().x, 0.75, this.getDeltaMovement().z);
-            grabFlyTicks++;
-            if (grabFlyTicks >= 100) {
-                // 到达高度，放下玩家
-                grabbedPlayer.stopRiding();
+        if (grabbedPlayer != null) {
+            if (!grabbedPlayer.isAlive() || grabbedPlayer.getVehicle() != this) {
                 grabbedPlayer = null;
-                grabFlyTicks = 0;
-                // 缓降效果
-                this.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 200, 0, true, false));
-                // 落地硬直 → 3 秒脆弱窗口
-                vulnerabilityTicks = VULN_GRABFLY_DURATION;
-                vulnerabilityMultiplier = VULN_GRABFLY_MULT;
+            } else if (++grabFlyTicks >= (afraidOfHeights ? 40 : 100)) {
+                releasePlayer(afraidOfHeights);
+                if (afraidOfHeights) fumble("heights", 60);
+                else {
+                    vulnerabilityTicks = VULN_GRABFLY_DURATION;
+                    vulnerabilityMultiplier = VULN_GRABFLY_MULT;
+                }
+            } else {
+                setDeltaMovement(getDeltaMovement().x, 0.75, getDeltaMovement().z);
             }
         }
 
         // 随机主动技能触发（仅战斗中、非宠物、非魅惑、冷却结束）
-        if (!isPetMode() && isFighting() && !isCharmed && skillCooldown <= 0 && this.attackGoal.getTarget() != null && this.attackGoal.getTarget().isAlive()) {
+        if (!isPetMode() && !distracted() && skillCooldown <= 0 && attackGoal != null
+                && attackGoal.getTarget() != null && attackGoal.getTarget().isAlive()) {
             int skill = this.getRandom().nextInt(3); // 0:撒娇 1:魅惑 2:抱飞
             if (skill == 0) {
                 useSpoilSkill();
@@ -527,8 +613,12 @@ public class MoufletNekoBoss extends NekoEntity implements NekoBoss, PlayerRidea
         if (spoilTicks > 0) {
             spoilTicks--;
             if (spoilTicks <= 0) {
-                vulnerabilityTicks = VULN_SPOIL_DURATION;
-                vulnerabilityMultiplier = VULN_SPOIL_MULT;
+                if (random.nextBoolean()) {
+                    fumble("tears", VULN_SPOIL_DURATION);
+                } else {
+                    vulnerabilityTicks = VULN_SPOIL_DURATION;
+                    vulnerabilityMultiplier = VULN_SPOIL_MULT;
+                }
             }
         }
 
@@ -577,7 +667,7 @@ public class MoufletNekoBoss extends NekoEntity implements NekoBoss, PlayerRidea
             }
         }
 
-        if (despairTriggered) {
+        if (!isPetMode() && despairTriggered) {
             // 持续清除buff+虚弱III
             if (!this.hasEffect(MobEffects.WEAKNESS) || this.getEffect(MobEffects.WEAKNESS).getAmplifier() < 2) {
                 this.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 40, 2, true, false));
@@ -611,23 +701,24 @@ public class MoufletNekoBoss extends NekoEntity implements NekoBoss, PlayerRidea
             }
         }
 
-        if (!this.isPetMode() && isFighting() && !isCharmed && !this.getPassengers().isEmpty()) {
-            this.getPassengers().forEach(passenger -> {
-                // 只对活着的实体造成伤害
-                if (passenger instanceof LivingEntity living) {
-                    org.cneko.toneko.common.mod.util.EntityHurtUtil.hurt(living, this.damageSources().magic(), 5.0f); // 每tick造成5点伤害
-                }
-            });
-        }
-
     }
 
+    private void releasePlayer(boolean gentle) {
+        Player passenger = grabbedPlayer;
+        if (passenger == null) return;
+        // Clear before stopRiding so our dismount hook won't charge energy for a forced release.
+        grabbedPlayer = null;
+        if (passenger.getVehicle() != this) return;
+        passenger.stopRiding();
+        addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 200));
+        if (gentle) passenger.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 200));
+    }
 
     // 撒娇技能：减伤60%+清除debuff
     private void useSpoilSkill() {
-        // TODO 播放语音/动作
-
-        //TODO 自定义动画
+        if (level() instanceof ServerLevel server) {
+            server.sendParticles(ParticleTypes.SPLASH, getX(), getEyeY(), getZ(), 30, 0.4, 0.2, 0.4, 0.1);
+        }
         this.spoilTicks = 10 * 20; // 追踪撒娇剩余时间，用于结束时的弱点窗口
         this.sendSkillMessage("spoil", this.getName().getString());
 
@@ -645,6 +736,10 @@ public class MoufletNekoBoss extends NekoEntity implements NekoBoss, PlayerRidea
 
     // 魅惑技能：血条消失+停止攻击+加速
     private void useCharmSkill() {
+        if (random.nextInt(3) == 0) {
+            fumble("mirror", VULN_CHARM_DURATION);
+            return;
+        }
         this.isCharmed = true;
         this.charmTicks = 10 * 20; // 10秒
         // 血条消失
@@ -664,14 +759,18 @@ public class MoufletNekoBoss extends NekoEntity implements NekoBoss, PlayerRidea
             // 只允许玩家被抱起
             return;
         }
+        if (distanceToSqr(player) > 64 || !hasLineOfSight(player) || !target.startRiding(this, true, true)) {
+            useSpoilSkill();
+            return;
+        }
         this.grabbedPlayer = player;
-        target.startRiding(this, true, true);
+        afraidOfHeights = random.nextBoolean();
         this.grabFlyTicks = 0;
-        this.sendSkillMessage("grabfly", target.getName().getString());
+        this.sendSkillMessage("grabfly", getName().getString());
     }
 
     public boolean allowDismount(Player player) {
-        return grabbedPlayer == null;
+        return grabbedPlayer != player;
     }
 
     // 技能消息工具
@@ -684,11 +783,11 @@ public class MoufletNekoBoss extends NekoEntity implements NekoBoss, PlayerRidea
 
     @Override
     public void sendGiftMessageToPlayer(Player player) {
-        player.sendSystemMessage(randomTranslatabledComponent("boss.toneko.mouflet.gift",10, Objects.requireNonNull(this.getCustomName()).getString()));
+        player.sendSystemMessage(randomTranslatabledComponent("boss.toneko.mouflet.gift",10, this.getName().getString()));
     }
     @Override
     public void sendHurtMessageToPlayer(Player player) {
-        player.sendSystemMessage(randomTranslatabledComponent("boss.toneko.mouflet.hurt",10, Objects.requireNonNull(this.getCustomName()).getString()));
+        player.sendSystemMessage(randomTranslatabledComponent("boss.toneko.mouflet.hurt",10, this.getName().getString()));
     }
 
     // ============================================================
@@ -708,20 +807,35 @@ public class MoufletNekoBoss extends NekoEntity implements NekoBoss, PlayerRidea
     // ============================================================
     @Override
     public @NotNull InteractionResult mobInteract(@NotNull Player player, @NotNull InteractionHand hand) {
+        if (!isPetMode() && hand == InteractionHand.MAIN_HAND) {
+            if (player.getItemInHand(hand).is(ToNekoItems.CONTRACT)) return InteractionResult.PASS;
+            if (player.getItemInHand(hand).isEmpty()) {
+                if (player instanceof ServerPlayer sp && !sp.isSpectator()) {
+                    if (acceptsVisitors()) court.open(sp, this);
+                    else sp.sendSystemMessage(line("busy"));
+                }
+                return InteractionResult.SUCCESS;
+            }
+        }
         // 宠物模式 + 主人 + 不潜行 + 空手 → 亲昵互动
         if (isPetMode() && hasOwner(player.getUUID()) && !player.isShiftKeyDown()
                 && player.getItemInHand(hand).isEmpty()) {
             if (this.level().isClientSide()) return InteractionResult.SUCCESS;
             modifyAffection(AFFECTION_INTERACT);
             int r = this.random.nextInt(100);
-            if (r < 40) {
+            if (r < 15) {
+                player.sendSystemMessage(line(peacefulContract ? "pet_peace" : "pet_duel"));
+            } else if (r < 40) {
                 doNuzzleInteraction(player);
             } else if (r < 65) {
-                doHugInteraction(player);
+                if (getAffectionLevel() >= 1) doHugInteraction(player);
+                else doTsunRefuseInteraction(player);
             } else if (r < 85) {
-                doTsunRefuseInteraction(player);
+                if (getAffectionLevel() >= 2) doNuzzleInteraction(player);
+                else doTsunRefuseInteraction(player);
             } else if (r < 95) {
-                doKissInteraction(player);
+                if (getAffectionLevel() >= 3) doKissInteraction(player);
+                else doNuzzleInteraction(player);
             } else {
                 doLittleDevilInteraction(player);
             }
@@ -756,6 +870,7 @@ public class MoufletNekoBoss extends NekoEntity implements NekoBoss, PlayerRidea
     }
 
     private void doTsunRefuseInteraction(Player player) {
+        react(Performance.PUZZLED, 28);
         sendAffectionMsg(player, "boss.toneko.mouflet.affection.tsun." + this.random.nextInt(4));
         // 退后一步但冒爱心（傲娇！）
         this.getNavigation().stop();
@@ -778,13 +893,14 @@ public class MoufletNekoBoss extends NekoEntity implements NekoBoss, PlayerRidea
     }
 
     private void doLittleDevilInteraction(Player player) {
+        react(Performance.PROUD, 30);
         sendAffectionMsg(player, "boss.toneko.mouflet.affection.devil." + this.random.nextInt(4));
         // 偷食物
         for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
             ItemStack stack = player.getInventory().getItem(i);
             if (!stack.isEmpty() && stack.has(DataComponents.FOOD)) {
                 // eatOrStoreFood 契约：成功时恰好消耗 1 个，无需再 removeItem
-                this.eatOrStoreFood(stack);
+                if (eatOrStoreFood(stack.copyWithCount(1))) stack.shrink(1);
                 break;
             }
         }
@@ -806,7 +922,8 @@ public class MoufletNekoBoss extends NekoEntity implements NekoBoss, PlayerRidea
 
     @Override
     public void die(@org.jetbrains.annotations.NotNull DamageSource damageSource) {
-        if (!despairTriggered && this.getHealth() <= 0.0F) {
+        releasePlayer(true);
+        if (!isPetMode() && !despairTriggered && this.getHealth() <= 0.0F) {
             triggerDespairState(damageSource);
             return; // 阻止正常死亡
         }
@@ -835,45 +952,59 @@ public class MoufletNekoBoss extends NekoEntity implements NekoBoss, PlayerRidea
         this.level().getEntitiesOfClass(net.minecraft.world.entity.player.Player.class, this.getBoundingBox().inflate(16))
                 .forEach(p -> p.getFoodData().setFoodLevel(0));
 
-        // TODO 播放特效/消息
         this.sendSkillMessage("despair", this.getName().getString());
     }
 
     @Override
     public boolean canBeTamed(Player player, ItemStack contractItem) {
-        // 只有血量低于40且玩家持有猫薄荷>=5才可收服
-        boolean lowHealth = this.getHealth() < 40.0f;
-        int catnipCount = 0;
-        for (ItemStack stack : player.getInventory().getNonEquipmentItems()) {
-            if (stack.is(org.cneko.toneko.common.mod.items.ToNekoItems.CATNIP_TAG)) {
-                catnipCount += stack.getCount();
+        if (!isAlive() || isPetMode() || player.isSpectator() || !contractItem.is(ToNekoItems.CONTRACT)) return false;
+        boolean peaceful = peacefulRoute(player);
+        if (!peaceful && getHealth() >= 40) {
+            player.sendSystemMessage(line("conditions"));
+            return false;
+        }
+        if (!player.isCreative() && player.experienceLevel < CONTRACT_LEVELS) {
+            player.sendSystemMessage(line("levels", CONTRACT_LEVELS));
+            return false;
+        }
+        if (!peaceful && !player.isCreative()) {
+            int count = player.getInventory().getNonEquipmentItems().stream()
+                    .filter(stack -> stack.is(ToNekoItems.CATNIP_TAG)).mapToInt(ItemStack::getCount).sum();
+            if (count < 5) {
+                player.sendSystemMessage(line("need_catnip", count));
+                return false;
             }
         }
-        // 血量够了但猫薄荷不够 → 提示玩家
-        if (lowHealth && catnipCount < 5) {
-            player.sendSystemMessage(Component.translatable(
-                    "boss.toneko.mouflet.tame_hint_catnip", catnipCount, 5));
-        }
-        return lowHealth && catnipCount >= 5;
+        return true;
+    }
+
+    private boolean peacefulRoute(Player player) {
+        return acceptsVisitors() && court.stage(player.getUUID()) == MoufletCourt.Stage.SWORN;
     }
 
     @Override
     public boolean tame(Player player, ItemStack contractItem) {
-        if (!canBeTamed(player, contractItem)) return false;
+        if (level().isClientSide() || !canBeTamed(player, contractItem)) return false;
+        peacefulContract = peacefulRoute(player);
+        if (!peacefulContract && !MoufletCourt.pay(player.getInventory().getNonEquipmentItems(),
+                stack -> stack.is(ToNekoItems.CATNIP_TAG), 5, player.isCreative())) return false;
 
-        // 消耗5个猫薄荷
-        int toConsume = 5;
-        for (ItemStack stack : player.getInventory().getNonEquipmentItems()) {
-            if (toConsume <= 0) break;
-            if (stack.is(org.cneko.toneko.common.mod.items.ToNekoItems.CATNIP_TAG)) {
-                int used = Math.min(stack.getCount(), toConsume);
-                stack.shrink(used);
-                toConsume -= used;
-            }
-        }
+        releasePlayer(true);
+        if (attackGoal != null) attackGoal.stop();
+        clearHatred();
+        setLastHurtByMob(null);
+        setPetMode(true);
+        if (getCustomName() == null) setCustomName(getType().getDescription());
+        despairTriggered = isCharmed = false;
+        defenseStanceTicks = thornsTicks = despairTicks = dazedTicks = charmTicks = spoilTicks = 0;
+        vulnerabilityTicks = skillCooldown = 0;
+        removeEffect(MobEffects.RESISTANCE);
+        removeEffect(MobEffects.WEAKNESS);
+        nearbyGuests.clear();
 
         // 属性变化
         this.setHealth(40.0f);
+        this.getAttribute(Attributes.ARMOR).setBaseValue(10);
         this.getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(3.0);
         this.getAttribute(Attributes.SCALE).setBaseValue(1.5);
         this.getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(0.12);
@@ -881,22 +1012,11 @@ public class MoufletNekoBoss extends NekoEntity implements NekoBoss, PlayerRidea
 
         // 添加玩家为主人
         this.addOwner(player.getUUID(), new INeko.Owner(java.util.List.of(), 0));
-        player.giveExperienceLevels(-30); // 按照契约消耗经验
-
-        // 发送收服成功消息
-        player.sendSystemMessage(randomTranslatabledComponent("boss.toneko.mouflet.tamed",10, Objects.requireNonNull(this.getCustomName()).getString()));
-
-        // 进入宠物模式 + 清除战斗状态
-        this.setPetMode(true);
-        this.entityData.set(AFFECTION_ID, 20); // 初始亲密度 20
-        if (this.attackGoal != null && this.attackGoal.getTarget() != null) {
-            this.attackGoal.stop(); // 停止攻击，清除目标
-        }
-        this.clearHatred();
-        this.skillCooldown = 0; // 重置技能冷却
-
-        // 删除契约物品
+        entityData.set(AFFECTION_ID, peacefulContract ? 35 : 10);
+        player.sendSystemMessage(line(peacefulContract ? "signed" : "yield"));
+        react(peacefulContract ? Performance.FUMBLE : Performance.SPOIL, 44);
         if (!player.isCreative()) {
+            player.giveExperienceLevels(-CONTRACT_LEVELS);
             contractItem.shrink(1);
         }
 

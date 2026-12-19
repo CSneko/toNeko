@@ -6,9 +6,9 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.levelgen.Heightmap;
 import org.cneko.toneko.common.mod.entities.AmmunitionEntity;
 import org.cneko.toneko.common.mod.entities.ToNekoEntities;
-import org.cneko.toneko.common.mod.entities.ai.BehaviorPriority;
 import org.cneko.toneko.common.mod.entities.ai.goal.NekoAttackGoal;
 import org.cneko.toneko.common.mod.items.BazookaItem;
+import org.cneko.toneko.common.mod.items.ToNekoItems;
 
 public class MoufletAttackGoal extends NekoAttackGoal {
     public MoufletAttackGoal(MoufletNekoBoss neko) {
@@ -18,20 +18,41 @@ public class MoufletAttackGoal extends NekoAttackGoal {
 
     @Override
     public boolean canUse() {
-        if (neko.isPetMode() && target != null && neko.hasOwner(target.getUUID())) {
-            // 如果是宠物模式且是主人，则不攻击
-            return false;
+        if (neko.distracted()) return false;
+        // The queen guards her court, not every monster within a hundred blocks.
+        if (!neko.isPetMode()) {
+            target = neko.getTarget();
+            return target != null && target.isAlive();
         }
-        //　魅惑技能下不攻击
-        if (neko.isCharmed()) {
-            return false;
-        }
-        return super.canUse();
+        if (!super.canUse()) return false;
+        if (!neko.hasOwner(target.getUUID())) return true;
+        target = null;
+        return false;
+    }
+
+    @Override
+    public boolean canContinueToUse() {
+        return !neko.distracted() && super.canContinueToUse()
+                && (neko.isPetMode() ? !neko.hasOwner(target.getUUID()) : target == neko.getTarget());
+    }
+
+    @Override
+    protected double pursuitSpeed(double multiplier) {
+        // MoveControl already applies MOVEMENT_SPEED. The queen's base speed is only 0.11.
+        return neko.isPetMode() ? super.pursuitSpeed(multiplier) : 2.1 * multiplier;
+    }
+
+    static CombatStrategy queenStrategy(boolean hasRanged, double distanceSqr) {
+        // Never fly away when wounded or disarmed. At close range fight instead of backing off the court.
+        return hasRanged && distanceSqr >= MIN_RANGED_DISTANCE * MIN_RANGED_DISTANCE
+                ? CombatStrategy.RANGED : CombatStrategy.MELEE;
     }
 
     @Override
     protected CombatStrategy determineCombatStrategy() {
         boolean hasRanged = hasUsableRangedWeapon();
+        if (!neko.isPetMode()) return queenStrategy(hasRanged, neko.distanceToSqr(target));
+
         boolean hasMelee = hasMeleeWeapon();
         float selfHealthRatio = getHealthRatio(neko);
         float targetHealthRatio = getHealthRatio(target);
@@ -72,6 +93,10 @@ public class MoufletAttackGoal extends NekoAttackGoal {
             double dx = neko.getX() - target.getX();
             double dz = neko.getZ() - target.getZ();
             double distance = Math.sqrt(dx * dx + dz * dz);
+            if (distance > 0) {
+                dx /= distance;
+                dz /= distance;
+            }
             // 判断距离地面的距离是否大于3
             if (neko.getY() - neko.level().getHeightmapPos(Heightmap.Types.WORLD_SURFACE,neko.getOnPos()).getY() < 3) {
                 // 如果离地面小于3格，则向上飞行
@@ -81,8 +106,6 @@ public class MoufletAttackGoal extends NekoAttackGoal {
                 return;
             }
             if (distance > 0) {
-                dx /= distance;
-                dz /= distance;
                 // 飞行逃跑
                 neko.setDeltaMovement(dx * 0.7, 0, dz * 0.7); // 向远离目标
                 neko.fallDistance = 0.0f;
@@ -106,7 +129,18 @@ public class MoufletAttackGoal extends NekoAttackGoal {
         // - 逃跑（调用本类的 fleeFromTarget）
         // - 武器切换 + 距离维持（近战接近 / 远程保持理想距离）
         // - 攻击冷却 + 攻击执行（调用本类的 performRangedAttack）
-        super.tick();
+        if (!neko.distracted()) super.tick();
+    }
+
+    @Override
+    protected ItemStack findHarmfulAmmo(ItemStack bazooka) {
+        // Her two starting rounds aren't marked harmful for ordinary companions.
+        if (!neko.isPetMode()) {
+            for (ItemStack stack : neko.getInventory().items) {
+                if (stack.is(ToNekoItems.LIGHTNING_BOMB) || stack.is(ToNekoItems.EXPLOSIVE_BOMB)) return stack;
+            }
+        }
+        return super.findHarmfulAmmo(bazooka);
     }
 
     @Override
@@ -126,11 +160,10 @@ public class MoufletAttackGoal extends NekoAttackGoal {
         neko.yBodyRot = targetYaw;
 
         ItemStack bazooka = neko.getInventory().getSelected();
-        if (bazooka.getItem() instanceof BazookaItem) {
-            reloadIfNeeded(bazooka);
-
+        if (bazooka.getItem() instanceof BazookaItem launcher) {
             ItemStack ammo = findHarmfulAmmo(bazooka);
             if (!ammo.isEmpty()) {
+                launcher.setAmmunitionType(ammo.getItem(), bazooka);
                 // 创建弹药实体
                 AmmunitionEntity projectile =
                         new AmmunitionEntity(

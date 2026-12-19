@@ -1,7 +1,8 @@
 package org.cneko.toneko.common.mod.events;
 
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.Container;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
@@ -32,11 +33,18 @@ import java.util.function.Consumer;
 public class CommonPlayerInteractionEvent {
 
     public static InteractionResult useBlock(Player player, Level level, InteractionHand interactionHand, BlockHitResult blockHitResult) {
-        if (level.getEntitiesOfClass(MoufletNekoBoss.class, player.getBoundingBox().inflate(32)).stream()
-                .anyMatch(neko -> !neko.isPetMode())) {
-            var block = level.getBlockEntity(blockHitResult.getBlockPos());
-            if (block instanceof Container) {
-                return InteractionResult.FAIL;
+        return guardTreasury(player, level, blockHitResult.getBlockPos());
+    }
+
+    public static InteractionResult guardTreasury(Player player, Level level, BlockPos pos) {
+        if (level instanceof ServerLevel server && !player.isSpectator()
+                && server.getBlockEntity(pos) instanceof ChestBlockEntity chest
+                && Component.translatable("boss.toneko.mouflet.court.treasure").equals(chest.getCustomName())) {
+            for (var queen : server.getEntitiesOfClass(MoufletNekoBoss.class, player.getBoundingBox().inflate(32))) {
+                if (!queen.isPetMode() && queen.isAlive()) {
+                    queen.challenge(player, "thief");
+                    return InteractionResult.FAIL;
+                }
             }
         }
         return InteractionResult.PASS;

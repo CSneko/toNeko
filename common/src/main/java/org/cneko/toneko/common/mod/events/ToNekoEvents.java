@@ -2,6 +2,7 @@ package org.cneko.toneko.common.mod.events;
 
 import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
+import net.fabricmc.fabric.api.event.player.AttackBlockCallback;
 import net.fabricmc.fabric.api.entity.event.v1.EntitySleepEvents;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
@@ -77,6 +78,8 @@ public class ToNekoEvents {
         ServerPlayConnectionEvents.DISCONNECT.register(ToNekoEvents::onPlayerQuit);
         UseEntityCallback.EVENT.register(CommonPlayerInteractionEvent::useEntity);
         UseBlockCallback.EVENT.register(CommonPlayerInteractionEvent::useBlock);
+        AttackBlockCallback.EVENT.register((player, level, hand, pos, face) ->
+                CommonPlayerInteractionEvent.guardTreasury(player, level, pos));
         ServerLivingEntityEvents.ALLOW_DAMAGE.register(CommonPlayerInteractionEvent::onDamage);
         // 扑跃加成：首次近战命中后结束。放在伤害结算之后，保证这一下能吃到 +6；
         // 只认直接造成伤害的实体，弓箭/投掷物（directEntity 是弹射物）不消耗。
