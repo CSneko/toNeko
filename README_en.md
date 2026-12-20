@@ -125,6 +125,9 @@ Every neko has a level and affection. Their level grows through interaction, com
 
 Look up for **Mouflet’s sky castle**. This scatterbrained little succubus crowned herself queen and demands three portions of fish. Right-click empty-handed and see if she’ll count the head, body and tail separately. Offer an amethyst shard, then use a contract and 30 levels to recruit her peacefully. For a fight, question her crown or touch her precious glass beads!
 
+## Neko settlements (2.1.0)
+Keep three adult nekos, three beds and five planted catnip crops within 48 blocks of a tea table for one full game day. Sneak and right-click the table with both hands empty to check progress. Once the settlement forms, the table owner can invite residents and assign beds and jobs. Everyone can trade emeralds for goods that residents restock at work. In Supplies, enable farming and deposit bread so maids can make sandwiches with harvested catnip. Visitors can check Requests to deliver missing ingredients, bring fish for a meal or join residents for tea. Defeat a marked monster in the village to earn XP when the alarm sounds. Managers can enable automatic arrivals under Growth. At 70 prosperity, visiting wild adult nekos can settle in a safe village with enough food and a spare bed. See the [settlement guide (Chinese)](docs/SETTLEMENTS.md).
+
 ## Accessories
 toNeko adds several accessories (neko ears, tail, paws, legwear, etc.) that you can find in the creative inventory. Of course, they're all craftable. Accessories can be worn directly in armor slots, and if you have [trinkets](https://modrinth.com/mod/trinkets) (Fabric) or [curios](https://modrinth.com/mod/curios) (NeoForge) installed, they can go in accessory slots too (ears → head slot, tail → back slot, paws → generic curio slot, legwear → socks slot). On NeoForge the mod grants players 4 accessory slots (head / back / curio / socks); add more via the `slots` list in the Curios config if you like.
 

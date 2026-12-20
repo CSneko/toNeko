@@ -33,6 +33,8 @@ import java.util.UUID;
 
 public class ClientNetworkEvents {
     public static void init(){
+        ClientPlayNetworking.registerGlobalReceiver(SettlementViewPayload.ID, (payload, context) ->
+                context.client().execute(() -> SettlementScreen.receive(payload)));
         ClientPlayNetworking.registerGlobalReceiver(EntityPosePayload.ID, (payload, context) -> context.client().execute(() -> setPose(payload,context)));
 
         ClientPlayNetworking.registerGlobalReceiver(QuirkQueryPayload.ID, (payload, context) ->{

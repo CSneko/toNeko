@@ -1,0 +1,9 @@
+{
+  "pack": {
+    "min_format": [84, 0],
+    "max_format": [84, 0],
+    "description": {
+      "translate": "resourcePack.toneko.classic_neko.des"
+    }
+  }
+}

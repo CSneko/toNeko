@@ -6,6 +6,8 @@ import org.cneko.toneko.common.mod.packets.interactives.*;
 public class ToNekoPackets {
     public static void init(){
         // 注册网络数据包
+        PayloadTypeRegistry.clientboundPlay().register(SettlementViewPayload.ID, SettlementViewPayload.CODEC);
+        PayloadTypeRegistry.serverboundPlay().register(SettlementActionPayload.ID, SettlementActionPayload.CODEC);
         PayloadTypeRegistry.clientboundPlay().register(EntityPosePayload.ID, EntityPosePayload.CODEC);
         PayloadTypeRegistry.clientboundPlay().register(QuirkQueryPayload.ID, QuirkQueryPayload.CODEC);
         PayloadTypeRegistry.serverboundPlay().register(QuirkQueryPayload.ID, QuirkQueryPayload.CODEC);

@@ -1,6 +1,8 @@
 package org.cneko.toneko.common.mod.entities;
 
 import lombok.Getter;
+import org.cneko.toneko.common.mod.settlement.SettlementData;
+import org.cneko.toneko.common.mod.entities.ai.goal.NekoSettlementGoal;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.component.DataComponents;
@@ -86,6 +88,7 @@ import com.geckolib.animatable.instance.AnimatableInstanceCache;
 import com.geckolib.animatable.manager.AnimatableManager;
 import com.geckolib.animation.AnimationController;
 import com.geckolib.animation.RawAnimation;
+import com.geckolib.animation.object.PlayState;
 import com.geckolib.constant.DefaultAnimations;
 import com.geckolib.util.GeckoLibUtil;
 
@@ -256,15 +259,27 @@ public abstract class NekoEntity extends AgeableMob implements GeoEntity, INeko,
         compound.put("Genome", this.genome.save());
         compound.put("GeneticData", this.geneticData);
         compound.putInt("LastFoodHealTick", this.lastFoodHealTick);
+        if (lastSettlementOutput != Long.MIN_VALUE) compound.putLong("LastSettlementOutput", lastSettlementOutput);
     }
+
+    // Keep the daily production limit through job changes, moves and chunk reloads.
+    private long lastSettlementOutput = Long.MIN_VALUE;
+
+    public long lastSettlementOutput() { return lastSettlementOutput; }
+    public void recordSettlementOutput(long day) { lastSettlementOutput = day; }
+
+    private boolean loadedSleeping;
 
     @Override
     protected void readAdditionalSaveData(net.minecraft.world.level.storage.ValueInput in) {
         super.readAdditionalSaveData(in);
+        // Vanilla saves the bed, but the running Goal is transient. Release it once before rescheduling.
+        loadedSleeping = getSleepingPos().isPresent();
         this.readExtraData(org.cneko.toneko.common.mod.util.NbtBridge.read(in));
     }
 
     private void readExtraData(@NotNull CompoundTag compound) {
+        lastSettlementOutput = compound.getLongOr("LastSettlementOutput", Long.MIN_VALUE);
         if (compound.contains("Skin")) {
             this.setSkin(compound.getStringOr("Skin", ""));
         }
@@ -333,7 +348,7 @@ public abstract class NekoEntity extends AgeableMob implements GeoEntity, INeko,
         this.goalSelector.addGoal(4, new org.cneko.toneko.common.mod.entities.ai.goal.NekoHealGoal(this));
         nekoMateGoal = new NekoMateGoal(this, null, 30, this.followLeashSpeed() / 2);
         this.goalSelector.addGoal(3, nekoMateGoal);
-        //this.goalSelector.addGoal(2, new NekoSleepInBedGoal(this));
+        this.goalSelector.addGoal(5, new NekoSettlementGoal(this));
         this.goalSelector.addGoal(2, new org.cneko.toneko.common.mod.entities.ai.goal.NekoParanoiaGoal(this));
         this.goalSelector.addGoal(1, new NekoEscapeDangerGoal(this));
         this.goalSelector.addGoal(1, new org.cneko.toneko.common.mod.entities.ai.goal.NekoYandereDefenseGoal(this));
@@ -740,10 +755,20 @@ public abstract class NekoEntity extends AgeableMob implements GeoEntity, INeko,
      */
     @Override
     public void checkDespawn() {
-        if (this.aiStorageId != null) {
+        if (this.aiStorageId != null || (level() instanceof ServerLevel server
+                && SettlementData.get(server).registered(getUUID()))) {
             return;
         }
         super.checkDespawn();
+    }
+
+    @Override
+    public void remove(RemovalReason reason) {
+        if ((reason.shouldDestroy() || reason == RemovalReason.CHANGED_DIMENSION)
+                && level() instanceof ServerLevel server) {
+            SettlementData.get(server).leave(getUUID());
+        }
+        super.remove(reason);
     }
 
     @Override
@@ -1245,10 +1270,12 @@ public abstract class NekoEntity extends AgeableMob implements GeoEntity, INeko,
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-        // 动画速度随心情（精力+健康）动态变化：心情越好尾巴摇得越快、动作越活泼
-        AnimationController<NekoEntity> main = new AnimationController<>("main", 20, state -> {
-            // 动画速度随心情（精力+健康）动态变化：心情越好尾巴摇得越快、动作越活泼
-            state.setControllerSpeed((float) state.animatable().tailSpeedByMood());
+        AnimationController<NekoEntity> main = new AnimationController<>("main", 4, state -> {
+            // 保留心情对节奏的影响，避免满精力时步态和眨眼加速到 1.8 倍。
+            state.setControllerSpeed((float) (0.7 + state.animatable().tailSpeedByMood() * 0.2));
+            if (this.isSitting() || this.getVehicle() instanceof SeatEntity seat && seat.isTeaSeat()) {
+                return state.setAndContinue(SIT_ANIMATION);
+            }
             // 地上趴着
             if (this.getPose() == Pose.SWIMMING && !this.clientIsInLiquid){
                 return state.setAndContinue(DefaultAnimations.CRAWL);
@@ -1261,26 +1288,16 @@ public abstract class NekoEntity extends AgeableMob implements GeoEntity, INeko,
                     return state.setAndContinue(DefaultAnimations.CRAWL);
                 }
             }
-            // 没有移动
-            if (!state.isMoving()){
-                // 是否为sit
-                if (this.isSitting() || this.getVehicle() instanceof SeatEntity seat && seat.isTeaSeat()) {
-                    return state.setAndContinue(RawAnimation.begin().thenLoop("misc.sit"));
-                }
-                return state.setAndContinue(DefaultAnimations.IDLE);
-            }else {
-                // 如果速度较快
-                if (this.getDeltaMovement().length() > 0.2){
-                    return state.setAndContinue(DefaultAnimations.RUN);
-                }
-                return state.setAndContinue(DefaultAnimations.WALK);
-            }
-
+            if (!state.isMoving()) return state.setAndContinue(DefaultAnimations.IDLE);
+            return state.setAndContinue(this.getDeltaMovement().lengthSqr() > 0.04
+                    ? DefaultAnimations.RUN : DefaultAnimations.WALK);
         });
         controllers.add(main);
-        registerExpressions(controllers, new AnimationController<>("express", 5, state ->
-                state.setAndContinue(DefaultAnimations.IDLE)));
+        // 未触发表情时让主控制器独占骨骼，防止待机动作覆盖跑步、坐姿等。
+        registerExpressions(controllers, new AnimationController<>("express", 3, state -> PlayState.STOP));
     }
+
+    private static final RawAnimation SIT_ANIMATION = RawAnimation.begin().thenLoop("misc.sit");
 
     /** Share the expression keys used by NekoExpressAnimPayload across different rigs. */
     protected void registerExpressions(AnimatableManager.ControllerRegistrar controllers,
@@ -1319,6 +1336,10 @@ public abstract class NekoEntity extends AgeableMob implements GeoEntity, INeko,
 
     @Override
     public void tick() {
+        if (loadedSleeping && level() instanceof ServerLevel) {
+            loadedSleeping = false;
+            if (isNeko() && getSleepingPos().isPresent()) stopSleeping();
+        }
         super.tick();
         this.inventory.tick();
         // 在 tick() 中缓存流体状态，避免 AI/动画每帧都查方块状态

@@ -20,6 +20,7 @@ public class TeaTableItem extends BlockItem {
                                 Consumer<Component> tooltip, TooltipFlag flag) {
         super.appendHoverText(stack, context, display, tooltip, flag);
         tooltip.accept(Component.translatable("block.toneko.tea_table.tip").withStyle(ChatFormatting.GRAY));
+        tooltip.accept(Component.translatable("settlement.toneko.tip").withStyle(ChatFormatting.AQUA));
         tooltip.accept(Component.translatable("block.toneko.tea_table.layout").withStyle(ChatFormatting.GRAY));
     }
 }

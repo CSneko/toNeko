@@ -25,6 +25,13 @@ import net.minecraft.world.phys.Vec3;
 import org.cneko.toneko.common.mod.entities.NekoEntity;
 import org.cneko.toneko.common.mod.entities.SeatEntity;
 
+import net.minecraft.core.UUIDUtil;
+import org.cneko.toneko.common.mod.settlement.SettlementData;
+import org.cneko.toneko.common.mod.settlement.SettlementEvents;
+import net.minecraft.server.level.ServerPlayer;
+
+import java.util.Optional;
+import java.util.UUID;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Set;
@@ -34,6 +41,15 @@ public class TeaTableBlockEntity extends BlockEntity {
     private static final double SEAT_DISTANCE = 0.875;
     private static final double SEAT_HEIGHT = 7.0 / 16;
     private static final double INVITE_RANGE = 4.0;
+
+    private Optional<UUID> manager = Optional.empty();
+
+    public Optional<UUID> manager() { return manager; }
+
+    public void setManager(UUID id) {
+        manager = Optional.of(id);
+        setChanged();
+    }
 
     private TeaRecord lastRecord;
     private TeaParty.Record lastParty;
@@ -72,6 +88,7 @@ public class TeaTableBlockEntity extends BlockEntity {
             TeaParty current = TeaParty.findOrStart(level, this);
             if (current != null) current.remember(level, player);
             player.sendOverlayMessage(Component.translatable(MESSAGE + "seated"));
+            if (player instanceof ServerPlayer serverPlayer) SettlementEvents.onSeated(serverPlayer);
         } else {
             player.sendOverlayMessage(Component.translatable(MESSAGE + "unavailable"));
         }
@@ -238,7 +255,9 @@ public class TeaTableBlockEntity extends BlockEntity {
     }
 
     static void tick(Level level, BlockPos pos, BlockState state, TeaTableBlockEntity table) {
-        if (level instanceof ServerLevel server && table.party != null) table.party.tick(server, table);
+        if (!(level instanceof ServerLevel server)) return;
+        if (table.party != null) table.party.tick(server, table);
+        if (Math.floorMod(server.getGameTime() + pos.hashCode(), 200) == 0) SettlementData.probe(server, table);
     }
 
     void setParty(TeaParty party) {
@@ -255,6 +274,7 @@ public class TeaTableBlockEntity extends BlockEntity {
     @Override
     protected void saveAdditional(ValueOutput out) {
         super.saveAdditional(out);
+        manager.ifPresent(id -> out.store("SettlementManager", UUIDUtil.CODEC, id));
         if (lastRecord != null) out.store("LastTeaRecord", TeaRecord.CODEC, lastRecord);
         if (lastParty != null) out.store("LastTeaParty", TeaParty.Record.CODEC, lastParty);
         if (party != null) out.store("ActiveTeaParty", TeaParty.Record.CODEC, party.snapshot());
@@ -263,6 +283,7 @@ public class TeaTableBlockEntity extends BlockEntity {
     @Override
     protected void loadAdditional(ValueInput in) {
         super.loadAdditional(in);
+        manager = in.read("SettlementManager", UUIDUtil.CODEC);
         lastRecord = in.read("LastTeaRecord", TeaRecord.CODEC).orElse(null);
         // Seats are temporary, so an interrupted session is available as a completed record after loading.
         lastParty = in.read("ActiveTeaParty", TeaParty.Record.CODEC)

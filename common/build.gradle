@@ -108,3 +108,12 @@ tasks.register('moufletCourtTest', JavaExec) {
     doFirst { workingDir.mkdirs() }
 }
 tasks.named('check') { dependsOn 'moufletCourtTest' }
+
+tasks.register('settlementTest', JavaExec) {
+    dependsOn worldgenTestClasses
+    classpath = sourceSets.worldgenTest.runtimeClasspath
+    mainClass = 'org.cneko.toneko.common.mod.settlement.SettlementTest'
+    workingDir layout.buildDirectory.dir('settlementTest').get().asFile
+    doFirst { workingDir.mkdirs() }
+}
+tasks.named('check') { dependsOn 'settlementTest' }

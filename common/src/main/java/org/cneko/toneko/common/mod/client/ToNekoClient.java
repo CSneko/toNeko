@@ -18,6 +18,11 @@ public class ToNekoClient {
         // 注册 PlayerAnimator 踩踏动画层
         StompAnimations.init();
         NekoScreenRegistry.init();
-        FabricLoader.getInstance().getModContainer(MODID).ifPresent(container-> ResourceManagerHelper.registerBuiltinResourcePack(Identifier.fromNamespaceAndPath(MODID, "moe"),container, Component.translatable("resourcePack.toneko.moe"), ResourcePackActivationType.NORMAL));
+        FabricLoader.getInstance().getModContainer(MODID).ifPresent(container -> {
+            for (String name : new String[]{"moe", "classic_neko"}) {
+                ResourceManagerHelper.registerBuiltinResourcePack(Identifier.fromNamespaceAndPath(MODID, name),
+                        container, Component.translatable("resourcePack.toneko." + name), ResourcePackActivationType.NORMAL);
+            }
+        });
     }
 }

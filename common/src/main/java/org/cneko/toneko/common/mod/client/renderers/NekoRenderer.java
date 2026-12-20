@@ -10,8 +10,10 @@ import org.cneko.toneko.common.mod.client.renderers.layers.NekoArmorLayer;
 import org.cneko.toneko.common.mod.entities.NekoEntity;
 import org.cneko.toneko.common.mod.entities.SeatEntity;
 import org.cneko.toneko.common.util.ConfigUtil;
-import com.geckolib.animatable.GeoAnimatable;
-import com.geckolib.cache.model.BakedGeoModel;
+import com.geckolib.constant.DataTickets;
+import com.google.gson.JsonParser;
+import com.mojang.logging.LogUtils;
+import net.minecraft.world.entity.HumanoidArm;
 import com.geckolib.constant.dataticket.DataTicket;
 import com.geckolib.model.GeoModel;
 import com.geckolib.renderer.base.BoneSnapshots;
@@ -20,9 +22,11 @@ import com.geckolib.renderer.base.GeoRenderState;
 import com.geckolib.renderer.layer.builtin.ItemInHandGeoLayer;
 import com.geckolib.renderer.GeoEntityRenderer;
 
+import java.io.IOException;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.Optional;
 
-import static org.cneko.toneko.common.Bootstrap.MODID;
 import static org.cneko.toneko.common.mod.util.ResourceLocationUtil.toNekoLoc;
 
 /**
@@ -33,25 +37,34 @@ import static org.cneko.toneko.common.mod.util.ResourceLocationUtil.toNekoLoc;
  * <ul>
  *   <li>幼体/坐下/游泳姿态变换 → {@link #firePreRenderEvent}；</li>
  *   <li>胸部按基因缩放 → {@link #applyAnimationControllers} 修改骨骼快照；</li>
- *   <li>手持物品渲染 → 内置 {@link ItemInHandGeoLayer}（挂到 RightArm/LeftArm 骨骼）；</li>
+ *   <li>手持物品渲染 → 内置 {@link ItemInHandGeoLayer}（新版跟随手腕，经典版沿用手臂）；</li>
  *   <li>盔甲渲染层 → {@link NekoArmorLayer}（基于新版 ItemArmorGeoLayer）。</li>
  * </ul>
  */
-public class NekoRenderer<T extends NekoEntity> extends GeoEntityRenderer<T, org.cneko.toneko.common.mod.client.renderers.TonekoLivingEntityGeoState> {
+public class NekoRenderer<T extends NekoEntity> extends GeoEntityRenderer<T, TonekoLivingEntityGeoState> {
     /** 当前渲染的猫娘实体（capture 阶段写入渲染状态，供模型/动画阶段读取） */
     public static final DataTicket<NekoEntity> TONEKO_ENTITY =
             DataTicket.create("toneko:neko_entity", NekoEntity.class);
 
+    private static final DataTicket<Identifier> LAST_MODEL = DataTicket.create("toneko:last_neko_model", Identifier.class);
+    private static final DataTicket<Boolean> ARTICULATED = DataTicket.create("toneko:articulated", Boolean.class);
+
     public NekoRenderer(EntityRendererProvider.Context context) {
-        super(context, new NekoModel<>());
-        this.withRenderLayer(new NekoArmorLayer<>(this, context));
-        this.withRenderLayer(new ItemInHandGeoLayer<>(context, this, "RightArm", "LeftArm"));
+        this(context, new NekoModel<>(context.getResourceManager()));
     }
 
     public NekoRenderer(EntityRendererProvider.Context context, GeoModel<T> model) {
         super(context, model);
         this.withRenderLayer(new NekoArmorLayer<>(this, context));
-        this.withRenderLayer(new ItemInHandGeoLayer<>(context, this, "RightArm", "LeftArm"));
+        this.withRenderLayer(new ItemInHandGeoLayer<T, Void, TonekoLivingEntityGeoState>(context, this) {
+            @Override
+            protected RenderData renderDataForHand(String bone, HumanoidArm arm, T entity, TonekoLivingEntityGeoState state) {
+                if (!state.getGeckolibData(ARTICULATED)) {
+                    bone = arm == HumanoidArm.RIGHT ? "RightArm" : "LeftArm";
+                }
+                return super.renderDataForHand(bone, arm, entity, state);
+            }
+        });
     }
 
     @Override
@@ -66,21 +79,36 @@ public class NekoRenderer<T extends NekoEntity> extends GeoEntityRenderer<T, org
 
     @Override
     public void captureDefaultRenderState(T neko, Void unused,
-                                          org.cneko.toneko.common.mod.client.renderers.TonekoLivingEntityGeoState state,
+                                          TonekoLivingEntityGeoState state,
                                           float partialTick) {
         super.captureDefaultRenderState(neko, unused, state, partialTick);
         // 实体引用入状态：供模型纹理选择、动画缩放与预渲染变换读取
         state.addGeckolibData(TONEKO_ENTITY, neko);
+        Identifier model = getGeoModel().getModelResource(state);
+        state.addGeckolibData(ARTICULATED, model.getPath().startsWith("neko/variants/"));
+
+        // GeckoLib 按实体保留时间线。即使动作同名，换骨架后也必须重新解析关键帧。
+        var manager = state.getGeckolibData(DataTickets.ANIMATABLE_MANAGER);
+        Identifier previous = manager.getAnimatableData(LAST_MODEL);
+        if (!model.equals(previous)) {
+            if (previous != null) manager.getAnimationControllers().values().forEach(controller -> controller.reset());
+            manager.setAnimatableData(LAST_MODEL, model);
+        }
     }
 
     @Override
-    public boolean firePreRenderEvent(RenderPassInfo<org.cneko.toneko.common.mod.client.renderers.TonekoLivingEntityGeoState> info,
+    public boolean firePreRenderEvent(RenderPassInfo<TonekoLivingEntityGeoState> info,
                                       SubmitNodeCollector collector) {
         PoseStack poseStack = info.poseStack();
         T neko = (T) info.renderState().getGeckolibData(TONEKO_ENTITY);
         if (neko != null) {
             if (neko.isNekoBaby()) {
                 poseStack.scale(0.5F, 0.5F, 0.5F); // 将幼年实体的尺寸缩小为原来的一半
+            }
+            if (info.renderState().getGeckolibData(ARTICULATED)) {
+                // 新骨架约 36 像素高，坐下和趴下的重心位移已在 Root 动画内。
+                poseStack.scale(0.84F, 0.84F, 0.84F);
+                return true;
             }
             // 坐下时向下移动
             if (neko.isSitting() || neko.getVehicle() instanceof SeatEntity seat && seat.isTeaSeat()) {
@@ -96,7 +124,7 @@ public class NekoRenderer<T extends NekoEntity> extends GeoEntityRenderer<T, org
 
     @Override
     public void applyAnimationControllers(
-            RenderPassInfo<org.cneko.toneko.common.mod.client.renderers.TonekoLivingEntityGeoState> info,
+            RenderPassInfo<TonekoLivingEntityGeoState> info,
             BoneSnapshots snapshots) {
         super.applyAnimationControllers(info, snapshots);
         // 根据基因表达缩放胸部骨骼
@@ -108,32 +136,45 @@ public class NekoRenderer<T extends NekoEntity> extends GeoEntityRenderer<T, org
     }
 
     public static class NekoModel<T extends NekoEntity> extends GeoModel<T> {
-        @Override
-        public Identifier getModelResource(GeoRenderState renderState) {
-             // GeckoLib 5.5 资源 ID 为短 ID（无 geckolib/ 前缀、无扩展名），物理文件在 assets/toneko/geckolib/models/
-             return toNekoLoc("neko/common");
+        private static final Identifier COMMON = toNekoLoc("neko/common");
+        private final Map<String, Identifier> variants = new HashMap<>();
+
+        protected NekoModel() {} // Boss 自有模型
+
+        // 资源重载时随渲染器一起重建。经典猫娘用空表覆盖映射，复用原资源路径及第三方皮肤。
+        NekoModel(ResourceManager resources) {
+            try (var reader = resources.openAsReader(toNekoLoc("neko/variants.json"))) {
+                JsonParser.parseReader(reader).getAsJsonObject().asMap().forEach((skin, value) -> {
+                    String name = value.getAsString();
+                    Identifier id = toNekoLoc("neko/variants/" + name);
+                    variants.put(skin, id);
+                    variants.put(name, id);
+                });
+            } catch (IOException | RuntimeException e) {
+                variants.clear();
+                LogUtils.getLogger().warn("Failed to load neko variants, using classic skins", e);
+            }
         }
 
         @Override
-        @SuppressWarnings("unchecked")
-        public Identifier getTextureResource(GeoRenderState renderState) {
-            NekoEntity neko = renderState.getGeckolibData(TONEKO_ENTITY);
-            if (neko == null) return toNekoLoc("textures/neko/default.png");
-            Identifier id = Identifier.fromNamespaceAndPath(
-                    MODID,"textures/neko/"+neko.getSkin()+".png"
-            );
-            if (checkResource(id)){
-                return id;
-            }
-            return Identifier.fromNamespaceAndPath(
-                    MODID,"textures/neko/"+neko.getRandomSkin()+".png"
-            );
+        public Identifier getModelResource(GeoRenderState state) {
+            NekoEntity neko = state.getGeckolibData(TONEKO_ENTITY);
+            return neko == null ? COMMON : variants.getOrDefault(neko.getSkin(), COMMON);
+        }
+
+        @Override
+        public Identifier getTextureResource(GeoRenderState state) {
+            NekoEntity neko = state.getGeckolibData(TONEKO_ENTITY);
+            String skin = neko == null ? "aquarter" : neko.getSkin();
+            Identifier variant = variants.get(skin);
+            if (variant != null) return toNekoLoc("textures/" + variant.getPath() + ".png");
+            Identifier texture = Identifier.tryBuild(COMMON.getNamespace(), "textures/neko/" + skin + ".png");
+            return texture != null && checkResource(texture) ? texture : toNekoLoc("textures/neko/aquarter.png");
         }
 
         @Override
         public Identifier getAnimationResource(T animatable) {
-            // 物理文件在 assets/toneko/geckolib/animations/neko/common.animation.json
-            return toNekoLoc("neko/common");
+            return variants.getOrDefault(animatable.getSkin(), COMMON);
         }
     }
 

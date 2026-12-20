@@ -7,6 +7,7 @@ import net.minecraft.world.entity.item.ItemEntity;
 import org.cneko.toneko.common.mod.entities.NekoEntity;
 import org.cneko.toneko.common.mod.entities.ai.BehaviorPriority;
 import org.cneko.toneko.common.mod.util.EntityUtil;
+import org.cneko.toneko.common.mod.settlement.SettlementStores;
 
 import java.util.EnumSet;
 import java.util.List;
@@ -33,6 +34,7 @@ public class NekoPickupItemGoal extends Goal {
         int range = neko.getMoeTags().contains("shoakuma") ? 5 : 3;
         List<ItemEntity> items = EntityUtil.getItemEntitiesInRange(neko, neko.level(), range);
         for (ItemEntity item : items) {
+            if (item.entityTags().contains(SettlementStores.RETURNED_SUPPLIES)) continue;
             if (neko.isLikedItem(item.getItem())) {
                 targetItem = item;
                 return true;

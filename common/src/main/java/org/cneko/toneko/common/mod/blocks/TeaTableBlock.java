@@ -4,6 +4,9 @@ import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.LivingEntity;
+import org.cneko.toneko.common.mod.settlement.SettlementMenu;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -112,11 +115,20 @@ public class TeaTableBlock extends BaseEntityBlock {
     }
 
     @Override
+    public void setPlacedBy(Level level, BlockPos pos, BlockState state, LivingEntity placer, ItemStack stack) {
+        super.setPlacedBy(level, pos, state, placer, stack);
+        if (placer instanceof ServerPlayer player && level.getBlockEntity(pos) instanceof TeaTableBlockEntity table) {
+            table.setManager(player.getUUID());
+        }
+    }
+
+    @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player,
                                                BlockHitResult hit) {
         if (!player.getMainHandItem().isEmpty() || player.isSpectator()) return InteractionResult.PASS;
         if (level instanceof ServerLevel server && server.getBlockEntity(pos) instanceof TeaTableBlockEntity table) {
-            table.sitOrTap(server, player);
+            if (player.isShiftKeyDown() && player instanceof ServerPlayer sp) SettlementMenu.open(sp, table);
+            else table.sitOrTap(server, player);
         }
         return InteractionResult.SUCCESS;
     }

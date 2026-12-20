@@ -2,6 +2,7 @@ package org.cneko.toneko.common.mod.events;
 
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.ChatFormatting;
+import org.cneko.toneko.common.mod.settlement.SettlementMenu;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
@@ -60,6 +61,8 @@ import java.util.*;
 
 public class ToNekoNetworkEvents {
     public static void init(){
+        ServerPlayNetworking.registerGlobalReceiver(SettlementActionPayload.ID, (payload, context) ->
+                context.server().execute(() -> SettlementMenu.handle(context.player(), payload)));
         ServerPlayNetworking.registerGlobalReceiver(QuirkQueryPayload.ID, ToNekoNetworkEvents::onQuirkQueryNetWorking);
         ServerPlayNetworking.registerGlobalReceiver(GiftItemPayload.ID, ToNekoNetworkEvents::onGiftItem);
         ServerPlayNetworking.registerGlobalReceiver(FollowOwnerPayload.ID, ToNekoNetworkEvents::onFollowOwner);
