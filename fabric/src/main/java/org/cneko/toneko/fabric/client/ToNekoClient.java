@@ -49,6 +49,7 @@ public class ToNekoClient implements ClientModInitializer {
         LegwearWetDripHandler.init();
         // 26.x 迁移说明：Trinkets 尚无 26.x 版本，其渲染器注册已随集成类一同移除。
         EntityRendererRegistry.register(ToNekoEntities.ADVENTURER_NEKO, (EntityRendererProvider<? super AdventurerNeko>) NekoRenderer::new);
+        EntityRendererRegistry.register(ToNekoEntities.CHRISTMAS_NEKO, NekoRenderer::new);
         EntityRendererRegistry.register(ToNekoEntities.CRYSTAL_NEKO, (EntityRendererProvider<? super CrystalNekoEntity>) NekoRenderer::new);
         EntityRendererRegistry.register(ToNekoEntities.GHOST_NEKO, (EntityRendererProvider<? super GhostNekoEntity>) GhostNekoRenderer::new);
         EntityRendererRegistry.register(ToNekoEntities.FIGHTING_NEKO, (EntityRendererProvider<? super FightingNekoEntity>) NekoRenderer::new);

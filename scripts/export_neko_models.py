@@ -10,18 +10,21 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
 ASSETS = REPO / "common/src/main/resources/assets/toneko"
-REVISIONS = {"mint": "_v6", "snowbell": "_v2", "tsukimi": "_v2", "yuzu": "_v2"}
+REVISIONS = {
+    "mint": "_v6", "snowbell": "_v2", "tsukimi": "_v2", "yuzu": "_v2",
+    "berry": "_v2", "mochi": "_v2", "daisy": "_v2",
+}
 # Bind the bespoke preview performances to the mod's existing network events.
 SIGNATURES = {
     "offer_flower": "pet_request", "warm_hands": "purr", "peek": "shy",
     "paws": "pet_request", "hop": "happy_jump", "send_heart": "hug",
-    "doze": "yawn", "twirl": "dance",
+    "doze": "yawn", "twirl": "dance", "offer_gift": "hug",
 }
 DURATIONS = dict(hug=2.2, pet_request=2.1, happy_jump=1.38, purr=2.66,
                  nuzzle=2.26, bow=1.85, dance=2.8, yawn=3.18, shy=2.24,
                  trip=1.24, think=2.68, angry=1.65)
 SIDES = [(1, "Right"), (-1, "Left")]
-PROPS = ("Cloud", "Daisy", "Heart", "Plush")
+PROPS = ("Cloud", "Daisy", "Heart", "Plush", "Present")
 
 
 def vec(*values):
@@ -172,6 +175,8 @@ def secondary(c, energy, lift=0):
         c.curve(side+"Ear", lambda t: (2*sin(tau*t+s), 0, s*energy*(4*sin(2*tau*t+s*.38)-2)))
     for key in ("Tuft", "Tassel", "Scarf", "Bell", "Satchel", "Pack", "Nightcap"):
         c.curve(key, lambda t: (energy*3*sin(2*tau*t-.45), 0, energy*6*sin(tau*t-.3)))
+    for key, swing, lag in (("HatFold", 4, .45), ("Pom", 9, 1.15), ("TailBell", 7, 1.6)):
+        c.curve(key, lambda t: (energy*3*sin(tau*t-lag), 0, energy*swing*sin(2*tau*t-lag)))
 
 
 def run(rig, pace):
@@ -403,7 +408,9 @@ def main():
     args = parser.parse_args()
     variants = json.loads((ASSETS/"neko/variants.json").read_text())
     legacy = json.loads((ASSETS/"geckolib/animations/neko/common.animation.json").read_text())["animations"]
-    assert set(variants) == {p.stem for p in (ASSETS/"textures/neko").glob("*.png")}
+    # Self-mapped IDs are summon-only skins with no classic counterpart.
+    classic_ids = {skin for skin, model in variants.items() if skin != model}
+    assert classic_ids == {p.stem for p in (ASSETS/"textures/neko").glob("*.png")}
     assert not json.loads((ASSETS.parents[1]/"resourcepacks/classic_neko/assets/toneko/neko/variants.json").read_text())
     for name in sorted(set(variants.values())):
         filename = name+REVISIONS.get(name, "")+".bbmodel"

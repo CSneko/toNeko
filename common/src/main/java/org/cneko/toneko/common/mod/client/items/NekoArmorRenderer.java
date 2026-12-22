@@ -13,6 +13,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.DyedItemColor;
+import org.cneko.toneko.common.mod.items.ChristmasArmorItem;
 import org.cneko.toneko.common.mod.items.NekoArmor;
 import org.cneko.toneko.common.mod.misc.ToNekoEnchantments;
 import org.cneko.toneko.common.mod.util.EnchantmentUtil;
@@ -35,7 +36,23 @@ public class NekoArmorRenderer<T extends NekoArmor<T>, S extends HumanoidRenderS
             DataTicket.create("toneko:wearer_entity", Entity.class);
 
     public NekoArmorRenderer() {
-        super(new DefaultedItemGeoModel<>(Identifier.fromNamespaceAndPath(MODID, "armor/neko_armor")));
+        this(new DefaultedItemGeoModel<>(Identifier.fromNamespaceAndPath(MODID, "armor/neko_armor")));
+    }
+
+    protected NekoArmorRenderer(DefaultedItemGeoModel<T> model) {
+        super(model);
+    }
+
+    public static class ChristmasRenderer<S extends HumanoidRenderState & GeoRenderState>
+            extends NekoArmorRenderer<ChristmasArmorItem, S> {
+        public ChristmasRenderer() {
+            super(new DefaultedItemGeoModel<ChristmasArmorItem>(Identifier.fromNamespaceAndPath(MODID, "armor/christmas")) {
+                @Override
+                public Identifier getTextureResource(GeoRenderState state) {
+                    return Identifier.fromNamespaceAndPath(MODID, "textures/neko/variants/holly.png");
+                }
+            });
+        }
     }
 
     @Override

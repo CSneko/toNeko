@@ -1,0 +1,44 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "red": "minecraft:block/red_wool",
+    "ruby": "minecraft:block/red_concrete",
+    "fur": "minecraft:block/white_wool",
+    "caramel": "minecraft:block/orange_terracotta",
+    "tip": "minecraft:block/pink_wool",
+    "gold": "minecraft:block/gold_block",
+    "pine": "minecraft:block/green_wool",
+    "particle": "minecraft:block/red_wool"
+  },
+  "elements": [
+    {"from":[2,2,2],"to":[14,4,14],"faces":{"north":{"texture":"#fur"},"south":{"texture":"#fur"},"west":{"texture":"#fur"},"east":{"texture":"#fur"},"up":{"texture":"#fur"},"down":{"texture":"#fur"}}},
+    {"from":[2.5,4,2.5],"to":[13.5,8,13.5],"faces":{"north":{"texture":"#red"},"south":{"texture":"#red"},"west":{"texture":"#red"},"east":{"texture":"#red"},"up":{"texture":"#red"},"down":{"texture":"#red"}}},
+    {"from":[3.5,8,3],"to":[12.5,10,13],"faces":{"north":{"texture":"#red"},"south":{"texture":"#red"},"west":{"texture":"#red"},"east":{"texture":"#red"},"up":{"texture":"#red"},"down":{"texture":"#red"}}},
+    {"from":[5,10,4],"to":[12,12,12],"faces":{"north":{"texture":"#red"},"south":{"texture":"#red"},"west":{"texture":"#red"},"east":{"texture":"#red"},"up":{"texture":"#red"},"down":{"texture":"#red"}}},
+    {"from":[7,12,5],"to":[12,13.5,11],"faces":{"north":{"texture":"#red"},"south":{"texture":"#red"},"west":{"texture":"#red"},"east":{"texture":"#red"},"up":{"texture":"#red"},"down":{"texture":"#red"}}},
+    {"from":[11,10,6],"to":[15,13,10],"rotation":{"origin":[13,11.5,8],"axis":"z","angle":-45},"faces":{"north":{"texture":"#ruby"},"south":{"texture":"#ruby"},"west":{"texture":"#ruby"},"east":{"texture":"#ruby"},"up":{"texture":"#ruby"},"down":{"texture":"#ruby"}}},
+    {"from":[13,7,6],"to":[16.5,10.5,9.5],"faces":{"north":{"texture":"#fur"},"south":{"texture":"#fur"},"west":{"texture":"#fur"},"east":{"texture":"#fur"},"up":{"texture":"#fur"},"down":{"texture":"#fur"}}},
+    {"from":[4,4,2],"to":[7,5,3],"rotation":{"origin":[5.5,4.5,2.5],"axis":"z","angle":22.5},"faces":{"north":{"texture":"#pine"},"south":{"texture":"#pine"},"west":{"texture":"#pine"},"east":{"texture":"#pine"},"up":{"texture":"#pine"},"down":{"texture":"#pine"}}},
+    {"from":[4,3,1.5],"to":[5.6,4.6,3.1],"faces":{"north":{"texture":"#gold"},"south":{"texture":"#gold"},"west":{"texture":"#gold"},"east":{"texture":"#gold"},"up":{"texture":"#gold"},"down":{"texture":"#gold"}}},
+    {"from":[1.5,4,4],"to":[4.5,9,6],"rotation":{"origin":[3,6.5,5],"axis":"z","angle":22.5},"faces":{"north":{"texture":"#caramel"},"south":{"texture":"#caramel"},"west":{"texture":"#caramel"},"east":{"texture":"#caramel"},"up":{"texture":"#caramel"},"down":{"texture":"#caramel"}}},
+    {"from":[2,5,3.95],"to":[4,7,4.95],"faces":{"north":{"texture":"#tip"},"south":{"texture":"#tip"},"west":{"texture":"#tip"},"east":{"texture":"#tip"},"up":{"texture":"#tip"},"down":{"texture":"#tip"}}},
+    {"from":[2.3,8,4],"to":[3.8,10,6],"faces":{"north":{"texture":"#caramel"},"south":{"texture":"#caramel"},"west":{"texture":"#caramel"},"east":{"texture":"#caramel"},"up":{"texture":"#caramel"},"down":{"texture":"#caramel"}}},
+    {"from":[11.5,4,4],"to":[14.5,9,6],"rotation":{"origin":[13,6.5,5],"axis":"z","angle":-22.5},"faces":{"north":{"texture":"#caramel"},"south":{"texture":"#caramel"},"west":{"texture":"#caramel"},"east":{"texture":"#caramel"},"up":{"texture":"#caramel"},"down":{"texture":"#caramel"}}},
+    {"from":[12,5,3.95],"to":[14,7,4.95],"faces":{"north":{"texture":"#tip"},"south":{"texture":"#tip"},"west":{"texture":"#tip"},"east":{"texture":"#tip"},"up":{"texture":"#tip"},"down":{"texture":"#tip"}}},
+    {"from":[12.3,8,4],"to":[13.8,10,6],"faces":{"north":{"texture":"#caramel"},"south":{"texture":"#caramel"},"west":{"texture":"#caramel"},"east":{"texture":"#caramel"},"up":{"texture":"#caramel"},"down":{"texture":"#caramel"}}}
+  ],
+  "display": {
+    "gui": {
+      "rotation": [
+        18,
+        156,
+        0
+      ],
+      "scale": [
+        0.98,
+        0.98,
+        0.98
+      ]
+    }
+  }
+}

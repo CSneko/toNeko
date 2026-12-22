@@ -508,7 +508,7 @@ public abstract class NekoEntity extends AgeableMob implements GeoEntity, INeko,
                     stack.shrink(1);
                 }
             }else {
-                player.sendSystemMessage(randomTranslatabledComponent("message.toneko.neko.gift_full",2, Objects.requireNonNull(this.getCustomName()).getString()));
+                player.sendSystemMessage(randomTranslatabledComponent("message.toneko.neko.gift_full",2, this.getName().getString()));
                 return false;
             }
             // 播放爱心粒子
@@ -535,13 +535,13 @@ public abstract class NekoEntity extends AgeableMob implements GeoEntity, INeko,
             return true;
         }else {
             if (player instanceof ServerPlayer) {
-                player.sendSystemMessage(randomTranslatabledComponent("message.toneko.neko.gift_fail", 3, Objects.requireNonNull(this.getCustomName()).getString()));
+                player.sendSystemMessage(randomTranslatabledComponent("message.toneko.neko.gift_fail", 3, this.getName().getString()));
             }
             return false;
         }
     }
     public void sendGiftMessageToPlayer(Player player){
-        player.sendSystemMessage(randomTranslatabledComponent("message.toneko.neko.gift_success",3, Objects.requireNonNull(this.getCustomName()).getString()));
+        player.sendSystemMessage(randomTranslatabledComponent("message.toneko.neko.gift_success",3, this.getName().getString()));
     }
 
     @Override

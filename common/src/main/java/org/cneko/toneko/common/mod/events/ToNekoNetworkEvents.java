@@ -33,6 +33,7 @@ import org.cneko.toneko.common.mod.abilities.ClimbWallHandler;
 import org.cneko.toneko.common.mod.abilities.PounceHandler;
 import org.cneko.toneko.common.mod.api.EntityPoseManager;
 import org.cneko.toneko.common.mod.api.StompSessionManager;
+import org.cneko.toneko.common.mod.entities.ChristmasNekoEntity;
 import org.cneko.toneko.common.mod.entities.CrystalNekoEntity;
 import org.cneko.toneko.common.mod.entities.INeko;
 import org.cneko.toneko.common.mod.genetics.api.IGeneticEntity;
@@ -698,7 +699,7 @@ public class ToNekoNetworkEvents {
 
     public static @Nullable NekoEntity findNearbyNekoByUuid(ServerPlayer player, UUID targetUuid,double range) {
         Entity entity = findNearbyEntityByUuid(player,targetUuid,range);
-        if (entity instanceof NekoEntity nekoEntity){
+        if (entity instanceof NekoEntity nekoEntity && !(entity instanceof ChristmasNekoEntity)){
             return nekoEntity;
         }else {
             return null;

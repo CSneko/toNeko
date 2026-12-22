@@ -25,13 +25,18 @@ import java.util.List;
 
 public class NekoBellItem extends Item {
     public static final String ID = "neko_bell";
+    public static final String CHRISTMAS_ID = "christmas_bell";
     public static final float RECALL_RANGE = 64.0f;
     public static final int COOLDOWN_TICKS = 600;  // 30s
     public static final int INVULNERABLE_TICKS = 60; // 3s
     public static final float ENERGY_PER_NEKO = 10.0f;
 
     public NekoBellItem() {
-        super(NekoIds.itemProps(ID).stacksTo(1).rarity(Rarity.UNCOMMON));
+        this(ID);
+    }
+
+    public NekoBellItem(String id) {
+        super(NekoIds.itemProps(id).stacksTo(1).rarity(id.equals(CHRISTMAS_ID) ? Rarity.RARE : Rarity.UNCOMMON));
     }
 
     @Override
@@ -68,6 +73,10 @@ public class NekoBellItem extends Item {
             ((ServerLevel) level).sendParticles(ParticleTypes.NOTE,
                     neko.getX(), neko.getY() + 1.5, neko.getZ(),
                     5, 0.3, 0.2, 0.3, 0);
+            if (this == ToNekoItems.CHRISTMAS_BELL) {
+                ((ServerLevel) level).sendParticles(ParticleTypes.SNOWFLAKE, neko.getX(), neko.getY() + 1,
+                        neko.getZ(), 18, 0.5, 0.6, 0.5, 0.04);
+            }
             count++;
         }
 
@@ -90,13 +99,12 @@ public class NekoBellItem extends Item {
         return InteractionResult.SUCCESS;
     }
 
-        @Override
+    @Override
     public void appendHoverText(@NotNull ItemStack stack, @NotNull Item.TooltipContext context, @NotNull net.minecraft.world.item.component.TooltipDisplay display, @NotNull java.util.function.Consumer<Component> adder, @NotNull TooltipFlag tooltipFlag) {
         super.appendHoverText(stack, context, display, adder, tooltipFlag);
-        // 兼容旧实现：先收集到 List，再逐条发送
-        java.util.List<Component> tooltips = new java.util.ArrayList<>();
-        tooltips.add(Component.translatable("item.toneko.neko_bell.tip"));
-    
-        for (Component t : tooltips) adder.accept(t);
+        adder.accept(Component.translatable("item.toneko.neko_bell.tip"));
+        if (this == ToNekoItems.CHRISTMAS_BELL) {
+            adder.accept(Component.translatable("item.toneko.christmas_bell.song"));
+        }
     }
 }

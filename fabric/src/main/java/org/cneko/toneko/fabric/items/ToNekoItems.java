@@ -91,6 +91,10 @@ public class ToNekoItems {
                 new FoodProperties(4, 2.0f, false)).component(DataComponents.CONSUMABLE, Consumables.DEFAULT_FOOD).rarity(Rarity.UNCOMMON));
         NINE_LIVES_CHARM = new NineLivesCharmItem();
         NEKO_MULTI_TOOL = new NekoMultiToolItem();
+        CHRISTMAS_BELL = new NekoBellItem(NekoBellItem.CHRISTMAS_ID);
+        CHRISTMAS_GIFT = new ChristmasGiftItem();
+        CHRISTMAS_HAT = new ChristmasArmorItem(ToNekoArmorMaterials.NEKO, ChristmasArmorItem.HAT);
+        CHRISTMAS_TAIL = new ChristmasArmorItem(ToNekoArmorMaterials.NEKO, ChristmasArmorItem.TAIL);
         NEKO_BELL = new NekoBellItem();
         NEKO_ENERGY_BATTERY = new NekoEnergyBatteryItem(NekoEnergyBatteryItem.ID, 2000, 10, 5);
         NEKO_ENERGY_BATTERY_LARGE = new NekoEnergyBatteryItem(NekoEnergyBatteryItem.ID_LARGE, 10000, 100, 50);
@@ -145,6 +149,10 @@ public class ToNekoItems {
         Registry.register(BuiltInRegistries.ITEM, toNekoLoc(DeageTreatItem.ID), DEAGE_TREAT);
         Registry.register(BuiltInRegistries.ITEM, toNekoLoc(NineLivesCharmItem.ID), NINE_LIVES_CHARM);
         Registry.register(BuiltInRegistries.ITEM, toNekoLoc(NekoMultiToolItem.ID), NEKO_MULTI_TOOL);
+        Registry.register(BuiltInRegistries.ITEM, toNekoLoc(NekoBellItem.CHRISTMAS_ID), CHRISTMAS_BELL);
+        Registry.register(BuiltInRegistries.ITEM, toNekoLoc(ChristmasGiftItem.ID), CHRISTMAS_GIFT);
+        Registry.register(BuiltInRegistries.ITEM, toNekoLoc(ChristmasArmorItem.HAT), CHRISTMAS_HAT);
+        Registry.register(BuiltInRegistries.ITEM, toNekoLoc(ChristmasArmorItem.TAIL), CHRISTMAS_TAIL);
         Registry.register(BuiltInRegistries.ITEM, toNekoLoc(NekoBellItem.ID), NEKO_BELL);
         Registry.register(BuiltInRegistries.ITEM, toNekoLoc(NekoEnergyBatteryItem.ID), NEKO_ENERGY_BATTERY);
         Registry.register(BuiltInRegistries.ITEM, toNekoLoc(NekoEnergyBatteryItem.ID_LARGE), NEKO_ENERGY_BATTERY_LARGE);
@@ -235,6 +243,10 @@ public class ToNekoItems {
             content.accept(DEAGE_TREAT);
             content.accept(NINE_LIVES_CHARM);
             content.accept(NEKO_MULTI_TOOL);
+            content.accept(CHRISTMAS_BELL);
+            content.accept(CHRISTMAS_GIFT);
+            content.accept(CHRISTMAS_HAT);
+            content.accept(CHRISTMAS_TAIL);
             content.accept(NEKO_BELL);
             content.accept(NEKO_ENERGY_BATTERY);
             content.accept(NEKO_ENERGY_BATTERY_LARGE);

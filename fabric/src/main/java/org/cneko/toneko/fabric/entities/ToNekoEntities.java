@@ -40,6 +40,8 @@ public class ToNekoEntities {
                         .build(key("adventurer_neko"))
         );
         FabricDefaultAttributeRegistry.register(ADVENTURER_NEKO, AdventurerNeko.createAdventurerNekoAttributes());
+        CHRISTMAS_NEKO = Registry.register(BuiltInRegistries.ENTITY_TYPE, CHRISTMAS_NEKO_ID, getChristmasNeko().get());
+        FabricDefaultAttributeRegistry.register(CHRISTMAS_NEKO, ChristmasNekoEntity.createNekoAttributes());
         CRYSTAL_NEKO = Registry.register(
                 BuiltInRegistries.ENTITY_TYPE,
                 CRYSTAL_NEKO_ID,

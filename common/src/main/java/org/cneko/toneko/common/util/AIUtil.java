@@ -503,6 +503,25 @@ public class AIUtil {
     }
 
 
+    /** Text only. No dialogue history, action execution, or TTS for a keepsake. */
+    public static CompletableFuture<String> christmasGreeting(String prompt) {
+        if (!ConfigUtil.isAIProactiveEnabled() || !isConfigured()) return CompletableFuture.completedFuture("");
+        return CompletableFuture.supplyAsync(() -> {
+            try {
+                String id = resolveProviderId(ConfigUtil.getAIService());
+                if (id == null) return "";
+                var provider = AIServiceProviderRegistry.get(id);
+                if (provider == null) return "";
+                var request = new AIRequest.Builder().query(prompt).build();
+                var response = provider.processRequest(ConfigUtil.buildAIServiceConfig(id), request);
+                if (response == null || !response.isSuccess() || response.getResponse() == null) return "";
+                return removeReplyPrefixes(stripActions(response.getResponse()));
+            } catch (Exception ignored) {
+                return "";
+            }
+        }, executor).completeOnTimeout("", 15, TimeUnit.SECONDS);
+    }
+
     /**
      * 长对话自动总结：当历史条数达到最大会话长度（ai.max_history）时，
      * 把最早的 N 条（ai.summary.count）对话发送给 AI 总结为一条摘要，

@@ -71,6 +71,7 @@ public class ToNekoNeoForgeClient {
 
     @SubscribeEvent
     public static void registerEntityRenderers(EntityRenderersEvent.RegisterRenderers event){
+        event.registerEntityRenderer(ToNekoEntities.CHRISTMAS_NEKO_HOLDER.get(), NekoRenderer::new);
         event.registerEntityRenderer(ToNekoEntities.MUSHROOM_GIRL_HOLDER.get(), MushroomGirlRenderer::new);
         event.registerEntityRenderer(ToNekoEntities.MUSHROOM_SPORE_HOLDER.get(), net.minecraft.client.renderer.entity.NoopRenderer::new);
         event.registerEntityRenderer(

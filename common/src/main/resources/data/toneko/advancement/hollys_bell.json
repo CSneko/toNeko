@@ -1,0 +1,16 @@
+{
+  "parent": "toneko:first_gift",
+  "criteria": {
+    "bell": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": { "items": [{ "items": "toneko:christmas_bell" }] }
+    }
+  },
+  "display": {
+    "icon": { "id": "toneko:christmas_bell" },
+    "title": { "translate": "advancements.toneko.hollys_bell.title" },
+    "description": { "translate": "advancements.toneko.hollys_bell.description" },
+    "frame": "goal",
+    "hidden": true
+  }
+}

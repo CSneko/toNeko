@@ -154,6 +154,8 @@ public class NekoRenderer<T extends NekoEntity> extends GeoEntityRenderer<T, Ton
                 variants.clear();
                 LogUtils.getLogger().warn("Failed to load neko variants, using classic skins", e);
             }
+            // Holly 没有旧版皮肤，经典资源包清空变种表后仍需保留她的礼盒骨骼。
+            variants.putIfAbsent("holly", toNekoLoc("neko/variants/holly"));
         }
 
         @Override

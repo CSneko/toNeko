@@ -137,6 +137,12 @@ public class TeaTableBlock extends BaseEntityBlock {
     protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
                                           Player player, InteractionHand hand, BlockHitResult hit) {
         if (player.isSpectator()) return InteractionResult.PASS;
+        if (stack.is(ToNekoItems.CHRISTMAS_BELL)) {
+            if (level instanceof ServerLevel server && server.getBlockEntity(pos) instanceof TeaTableBlockEntity table) {
+                table.playChristmasSong(server, player, false);
+            }
+            return InteractionResult.SUCCESS;
+        }
         if (stack.is(Items.BOOK)) {
             if (level instanceof ServerLevel server && server.getBlockEntity(pos) instanceof TeaTableBlockEntity table) {
                 table.readRecord(server, player);

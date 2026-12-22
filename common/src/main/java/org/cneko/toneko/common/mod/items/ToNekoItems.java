@@ -54,6 +54,10 @@ public class ToNekoItems {
     public static Item DEAGE_TREAT;
     public static NineLivesCharmItem NINE_LIVES_CHARM;
     public static Item NEKO_MULTI_TOOL;
+    public static Item CHRISTMAS_BELL;
+    public static Item CHRISTMAS_GIFT;
+    public static ChristmasArmorItem CHRISTMAS_HAT;
+    public static ChristmasArmorItem CHRISTMAS_TAIL;
     public static Item NEKO_BELL;
     public static NekoEnergyBatteryItem NEKO_ENERGY_BATTERY;
     public static NekoEnergyBatteryItem NEKO_ENERGY_BATTERY_LARGE;

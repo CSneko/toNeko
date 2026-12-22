@@ -25,6 +25,8 @@ final class TeaParty {
     private final Map<UUID, Component> guests = new LinkedHashMap<>();
     private final long day;
     private long updatedAt;
+    private TeaConcert concert;
+    private boolean performed;
     private long lastTick = Long.MIN_VALUE;
 
     private TeaParty(Set<TeaTableBlockEntity> tables, long day, long updatedAt) {
@@ -105,15 +107,33 @@ final class TeaParty {
         return false;
     }
 
+    boolean includes(SeatEntity seat) {
+        return seat.isTeaSeat() && tables.stream().anyMatch(table -> seat.isAtTeaTable(table.getBlockPos()));
+    }
+
+    void play(ServerLevel level, BlockPos table, boolean automatic) {
+        if (concert != null || (automatic && performed)) return;
+        TeaConcert song = new TeaConcert(level, this, table);
+        if (automatic && !song.hasHolly()) return;
+        performed = true;
+        concert = song;
+    }
+
     void tick(ServerLevel level, TeaTableBlockEntity origin) {
         long now = level.getGameTime();
-        if (now % 10 != 0 || lastTick == now) return;
+        if (lastTick == now || (concert == null && now % 10 != 0)) return;
         lastTick = now;
-        TeaParty current = findOrStart(level, origin);
-        if (current != null) {
+        if (now % 10 == 0) {
+            TeaParty current = findOrStart(level, origin);
+            if (current == null) return;
             current.lastTick = now;
-            if (!current.hasPlayers(level)) current.finish(level);
+            if (!current.hasPlayers(level)) {
+                current.finish(level);
+                return;
+            }
+            if (current != this) return;
         }
+        if (concert != null && !concert.tick(level, now)) concert = null;
     }
 
     void remember(ServerLevel level, LivingEntity guest) {

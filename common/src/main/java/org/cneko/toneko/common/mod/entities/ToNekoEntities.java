@@ -21,6 +21,8 @@ import static org.cneko.toneko.common.mod.util.ResourceLocationUtil.toNekoLoc;
 public class ToNekoEntities {
     public static Identifier ADVENTURER_NEKO_ID = toNekoLoc("adventurer_neko");
     public static EntityType<AdventurerNeko> ADVENTURER_NEKO;
+    public static final Identifier CHRISTMAS_NEKO_ID = toNekoLoc("christmas_neko");
+    public static EntityType<ChristmasNekoEntity> CHRISTMAS_NEKO;
     public static Identifier CRYSTAL_NEKO_ID = toNekoLoc("crystal_neko");
     public static EntityType<CrystalNekoEntity> CRYSTAL_NEKO;
     public static Identifier GHOST_NEKO_ID = toNekoLoc("ghost_neko");
@@ -92,6 +94,12 @@ public class ToNekoEntities {
     public static Supplier<EntityType<FlySwordEntity>> getFlySwordEntity(){
         return () -> EntityType.Builder.of(FlySwordEntity::new, MobCategory.MISC)
                 .sized(0.6f, 0.6f).clientTrackingRange(10).build(key("fly_sword"));
+    }
+
+    public static Supplier<EntityType<ChristmasNekoEntity>> getChristmasNeko() {
+        return () -> EntityType.Builder.of(ChristmasNekoEntity::new, MobCategory.CREATURE)
+                .sized(0.5f, 1.7f).eyeHeight(1.6f).clientTrackingRange(8)
+                .noSave().noSummon().noLootTable().build(key(CHRISTMAS_NEKO_ID.getPath()));
     }
 
     @ApiStatus.Internal

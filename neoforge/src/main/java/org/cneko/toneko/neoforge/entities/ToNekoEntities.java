@@ -13,6 +13,7 @@ import org.cneko.toneko.neoforge.ToNekoNeoForge;
 
 import static org.cneko.toneko.common.mod.entities.ToNekoEntities.*;
 public class ToNekoEntities {
+    public static DeferredHolder<EntityType<?>, EntityType<ChristmasNekoEntity>> CHRISTMAS_NEKO_HOLDER;
     public static DeferredHolder<EntityType<?>, EntityType<CrystalNekoEntity>> CRYSTAL_NEKO_HOLDER;
     public static DeferredHolder<EntityType<?>, EntityType<AdventurerNeko>> ADVENTURER_NEKO_HOLDER;
     public static DeferredHolder<EntityType<?>, EntityType<GhostNekoEntity>> GHOST_NEKO_HOLDER;
@@ -31,6 +32,8 @@ public class ToNekoEntities {
                 org.cneko.toneko.common.mod.entities.ToNekoEntities.getMushroomSpore());
         MUSHROOM_GIRL_HOLDER = ToNekoNeoForge.ENTITY_TYPES.register("mushroom_girl",
                 org.cneko.toneko.common.mod.entities.ToNekoEntities.getMushroomGirl());
+        CHRISTMAS_NEKO_HOLDER = ToNekoNeoForge.ENTITY_TYPES.register(CHRISTMAS_NEKO_ID.getPath(),
+                org.cneko.toneko.common.mod.entities.ToNekoEntities.getChristmasNeko());
         CRYSTAL_NEKO_HOLDER = ToNekoNeoForge.ENTITY_TYPES.register(CRYSTAL_NEKO_ID.getPath(),
                 org.cneko.toneko.common.mod.entities.ToNekoEntities.getCrystalNeko()
         );
@@ -100,6 +103,7 @@ public class ToNekoEntities {
     public static void reg(){
         MUSHROOM_SPORE = MUSHROOM_SPORE_HOLDER.get();
         MUSHROOM_GIRL = MUSHROOM_GIRL_HOLDER.get();
+        CHRISTMAS_NEKO = CHRISTMAS_NEKO_HOLDER.get();
         CRYSTAL_NEKO = CRYSTAL_NEKO_HOLDER.get();
         ADVENTURER_NEKO = ADVENTURER_NEKO_HOLDER.get();
         GHOST_NEKO = GHOST_NEKO_HOLDER.get();

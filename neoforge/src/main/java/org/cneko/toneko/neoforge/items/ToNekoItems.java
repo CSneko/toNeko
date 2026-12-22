@@ -87,6 +87,10 @@ public class ToNekoItems {
     public static DeferredHolder<Item,NekoArmor.NekoPawsItem> NEKO_PAWS_HOLDER;
     public static DeferredHolder<Item,NineLivesCharmItem> NINE_LIVES_CHARM_HOLDER;
     public static DeferredHolder<Item,NekoMultiToolItem> NEKO_MULTI_TOOL_HOLDER;
+    public static DeferredHolder<Item, NekoBellItem> CHRISTMAS_BELL_HOLDER;
+    public static DeferredHolder<Item, ChristmasGiftItem> CHRISTMAS_GIFT_HOLDER;
+    public static DeferredHolder<Item, ChristmasArmorItem> CHRISTMAS_HAT_HOLDER;
+    public static DeferredHolder<Item, ChristmasArmorItem> CHRISTMAS_TAIL_HOLDER;
     public static DeferredHolder<Item,NekoBellItem> NEKO_BELL_HOLDER;
     public static DeferredHolder<Item,NekoEnergyBatteryItem> NEKO_ENERGY_BATTERY_HOLDER;
     public static DeferredHolder<Item,NekoEnergyBatteryItem> NEKO_ENERGY_BATTERY_LARGE_HOLDER;
@@ -204,7 +208,13 @@ public class ToNekoItems {
 
         NEKO_MULTI_TOOL_HOLDER = ITEMS.register(NekoMultiToolItem.ID, NekoMultiToolItem::new);
 
-        NEKO_BELL_HOLDER = ITEMS.register(NekoBellItem.ID, NekoBellItem::new);
+        CHRISTMAS_BELL_HOLDER = ITEMS.register(NekoBellItem.CHRISTMAS_ID, () -> new NekoBellItem(NekoBellItem.CHRISTMAS_ID));
+        CHRISTMAS_GIFT_HOLDER = ITEMS.register(ChristmasGiftItem.ID, ChristmasGiftItem::new);
+        CHRISTMAS_HAT_HOLDER = ITEMS.register(ChristmasArmorItem.HAT,
+                () -> new ChristmasArmorItem(ToNekoArmorMaterials.NEKO, ChristmasArmorItem.HAT));
+        CHRISTMAS_TAIL_HOLDER = ITEMS.register(ChristmasArmorItem.TAIL,
+                () -> new ChristmasArmorItem(ToNekoArmorMaterials.NEKO, ChristmasArmorItem.TAIL));
+        NEKO_BELL_HOLDER = ITEMS.register(NekoBellItem.ID, () -> new NekoBellItem());
 
         NEKO_ENERGY_BATTERY_HOLDER = ITEMS.register(NekoEnergyBatteryItem.ID,
                 () -> new NekoEnergyBatteryItem(NekoEnergyBatteryItem.ID, 2000, 10, 5));
@@ -282,6 +292,10 @@ public class ToNekoItems {
                     event.accept(DEAGE_TREAT_HOLDER.get());
                     event.accept(NINE_LIVES_CHARM_HOLDER.get());
                     event.accept(NEKO_MULTI_TOOL_HOLDER.get());
+                    event.accept(CHRISTMAS_BELL_HOLDER.get());
+                    event.accept(CHRISTMAS_GIFT_HOLDER.get());
+                    event.accept(CHRISTMAS_HAT_HOLDER.get());
+                    event.accept(CHRISTMAS_TAIL_HOLDER.get());
                     event.accept(NEKO_BELL_HOLDER.get());
                     event.accept(NEKO_ENERGY_BATTERY_HOLDER.get());
                     event.accept(NEKO_ENERGY_BATTERY_LARGE_HOLDER.get());
@@ -371,6 +385,10 @@ public class ToNekoItems {
             event.accept(DEAGE_TREAT_HOLDER.get());
             event.accept(NINE_LIVES_CHARM_HOLDER.get());
             event.accept(NEKO_MULTI_TOOL_HOLDER.get());
+            event.accept(CHRISTMAS_BELL_HOLDER.get());
+            event.accept(CHRISTMAS_GIFT_HOLDER.get());
+            event.accept(CHRISTMAS_HAT_HOLDER.get());
+            event.accept(CHRISTMAS_TAIL_HOLDER.get());
             event.accept(NEKO_BELL_HOLDER.get());
             event.accept(NEKO_ENERGY_BATTERY_HOLDER.get());
             event.accept(NEKO_ENERGY_BATTERY_LARGE_HOLDER.get());
@@ -455,6 +473,10 @@ public class ToNekoItems {
         DEAGE_TREAT = DEAGE_TREAT_HOLDER.get();
         NINE_LIVES_CHARM = NINE_LIVES_CHARM_HOLDER.get();
         NEKO_MULTI_TOOL = NEKO_MULTI_TOOL_HOLDER.get();
+        CHRISTMAS_BELL = CHRISTMAS_BELL_HOLDER.get();
+        CHRISTMAS_GIFT = CHRISTMAS_GIFT_HOLDER.get();
+        CHRISTMAS_HAT = CHRISTMAS_HAT_HOLDER.get();
+        CHRISTMAS_TAIL = CHRISTMAS_TAIL_HOLDER.get();
         NEKO_BELL = NEKO_BELL_HOLDER.get();
         NEKO_ENERGY_BATTERY = NEKO_ENERGY_BATTERY_HOLDER.get();
         NEKO_ENERGY_BATTERY_LARGE = NEKO_ENERGY_BATTERY_LARGE_HOLDER.get();

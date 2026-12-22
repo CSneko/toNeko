@@ -11,8 +11,10 @@ import static org.cneko.toneko.neoforge.items.ToNekoItems.LEGWEAR_PANTYHOSE_20D_
 import static org.cneko.toneko.neoforge.items.ToNekoItems.LEGWEAR_PANTYHOSE_40D_HOLDER;
 import static org.cneko.toneko.neoforge.items.ToNekoItems.LEGWEAR_PANTYHOSE_5D_HOLDER;
 import static org.cneko.toneko.neoforge.items.ToNekoItems.NEKO_EARS_HOLDER;
+import static org.cneko.toneko.neoforge.items.ToNekoItems.CHRISTMAS_HAT_HOLDER;
 import static org.cneko.toneko.neoforge.items.ToNekoItems.NEKO_PAWS_HOLDER;
 import static org.cneko.toneko.neoforge.items.ToNekoItems.NEKO_TAIL_HOLDER;
+import static org.cneko.toneko.neoforge.items.ToNekoItems.CHRISTMAS_TAIL_HOLDER;
 
 /**
  * Curios 饰品客户端渲染（NeoForge）。
@@ -29,7 +31,9 @@ public final class NekoArmorCuriosRenderer {
     public static void init() {
         LOGGER.info("Registering NekoArmor & Legwear Curios renderers (default renderer, 26.x render-state API)");
         CuriosRendererRegistry.register(NEKO_EARS_HOLDER.get(), () -> ICurioRenderer.DEFAULT);
+        CuriosRendererRegistry.register(CHRISTMAS_HAT_HOLDER.get(), () -> ICurioRenderer.DEFAULT);
         CuriosRendererRegistry.register(NEKO_TAIL_HOLDER.get(), () -> ICurioRenderer.DEFAULT);
+        CuriosRendererRegistry.register(CHRISTMAS_TAIL_HOLDER.get(), () -> ICurioRenderer.DEFAULT);
         CuriosRendererRegistry.register(NEKO_PAWS_HOLDER.get(), () -> ICurioRenderer.DEFAULT);
         CuriosRendererRegistry.register(LEGWEAR_PANTYHOSE_40D_HOLDER.get(), () -> ICurioRenderer.DEFAULT);
         CuriosRendererRegistry.register(LEGWEAR_PANTYHOSE_20D_HOLDER.get(), () -> ICurioRenderer.DEFAULT);

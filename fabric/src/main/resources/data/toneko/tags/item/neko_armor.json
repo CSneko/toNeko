@@ -1,6 +1,8 @@
 {
   "replace": false,
   "values": [
+    "toneko:christmas_hat",
+    "toneko:christmas_tail",
     "toneko:neko_tail",
     "toneko:neko_ears",
     "toneko:neko_paws",

@@ -125,6 +125,22 @@ Every neko has a level and affection. Their level grows through interaction, com
 
 Look up for **Mouflet’s sky castle**. This scatterbrained little succubus crowned herself queen and demands three portions of fish. Right-click empty-handed and see if she’ll count the head, body and tail separately. Offer an amethyst shard, then use a contract and 30 levels to recruit her peacefully. For a fight, question her crown or touch her precious glass beads!
 
+## Holly the Christmas Neko
+From December 10 through January 10 (server local dates), listen for bells behind you at night in the Overworld. Stay still until Holly approaches or right-click her. Sleeping through the night also works. Both routes share one present per player per real day. Right-click the present to unwrap three cookies and a surprise.
+
+Each player can invite Holly home once per Christmas season. If you earned her bell in the first release, start at step 2.
+
+1. **Give back.** Holly stays for about 40 seconds after delivery. Right-click her with cooked cod, cooked salmon or a catnip sandwich in your main hand to receive a bell that recalls your nekos in a flurry of snow. If you slept through her visit, you can meet her at an established settlement’s tea table at dusk.
+2. **Share a cookie.** In the Overworld, sneak and right-click another ordinary neko with a cookie in your main hand. When she accepts it, you get a signed Christmas card and Holly’s Cat-Ear Hat.
+3. **Have tea.** At the next dusk (ticks 11000–12999), right-click a Neko Tea Table with an empty hand. Leave the opposite seat free and stay seated until Holly shares her wish. Any tea table works, even outside a settlement.
+4. **Invite Holly.** Right-click Holly with a Neko Contract in your main hand. You spend one contract and no XP, and receive the Jingle Bell Tail. You can sign on a later visit. Holly stays after the holidays as an adventurer who can follow you or join a settlement. Daily parcels for the rest of this season go straight into your inventory.
+
+Everyone gets the first page of the card. With AI and proactive speech enabled, keep it in your inventory for an optional postscript. The request uses the language, personality tags, relationship and gift scene without reading chat history. Wear the hat in your head slot and the tail in your chest slot for occasional snowfall and jingling as you walk.
+
+**Jingle Bells at tea.** During the holidays, sit down at dusk with Holly within eight blocks of the table. She plays the 32-second chorus once. The table plays bass, a nearby maid plays harp, and an adventurer plays xylophone. Musicians who move more than eight blocks away fall silent. They rejoin on the next downbeat after returning. The music stops when the last player stands up.
+
+All year round, sit down and right-click the table with Holly’s Christmas Bell to request the song. The table plays the melody if Holly is absent. Repeated clicks during a song have no effect. Adjust the volume with the Jukebox/Note Blocks slider.
+
 ## Neko settlements (2.1.0)
 Keep three adult nekos, three beds and five planted catnip crops within 48 blocks of a tea table for one full game day. Sneak and right-click the table with both hands empty to check progress. Once the settlement forms, the table owner can invite residents and assign beds and jobs. Everyone can trade emeralds for goods that residents restock at work. In Supplies, enable farming and deposit bread so maids can make sandwiches with harvested catnip. Visitors can check Requests to deliver missing ingredients, bring fish for a meal or join residents for tea. Defeat a marked monster in the village to earn XP when the alarm sounds. Managers can enable automatic arrivals under Growth. At 70 prosperity, visiting wild adult nekos can settle in a safe village with enough food and a spare bed. See the [settlement guide (Chinese)](docs/SETTLEMENTS.md).
 

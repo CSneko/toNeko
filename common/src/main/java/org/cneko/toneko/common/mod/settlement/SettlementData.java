@@ -11,6 +11,7 @@ import net.minecraft.world.level.saveddata.SavedDataType;
 import net.minecraft.world.phys.AABB;
 import org.cneko.toneko.common.mod.blocks.TeaTableBlockEntity;
 import org.cneko.toneko.common.mod.blocks.ToNekoBlocks;
+import org.cneko.toneko.common.mod.entities.ChristmasNekoEntity;
 import org.cneko.toneko.common.mod.entities.GhostNekoEntity;
 import org.cneko.toneko.common.mod.entities.NekoEntity;
 import org.cneko.toneko.common.mod.entities.boss.NekoBoss;
@@ -97,6 +98,7 @@ public final class SettlementData extends SavedData {
 
     static boolean eligible(NekoEntity n, Optional<UUID> manager) {
         return n.isAlive() && n.isNeko() && !n.isNekoBaby() && !(n instanceof GhostNekoEntity)
+                && !(n instanceof ChristmasNekoEntity)
                 && !(n instanceof NekoBoss) && (n.getOwners().isEmpty() || manager.filter(n::hasOwner).isPresent());
     }
 

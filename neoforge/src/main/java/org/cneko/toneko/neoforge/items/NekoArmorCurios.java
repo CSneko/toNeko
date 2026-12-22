@@ -22,8 +22,10 @@ import static org.cneko.toneko.neoforge.items.ToNekoItems.LEGWEAR_PANTYHOSE_20D_
 import static org.cneko.toneko.neoforge.items.ToNekoItems.LEGWEAR_PANTYHOSE_40D_HOLDER;
 import static org.cneko.toneko.neoforge.items.ToNekoItems.LEGWEAR_PANTYHOSE_5D_HOLDER;
 import static org.cneko.toneko.neoforge.items.ToNekoItems.NEKO_EARS_HOLDER;
+import static org.cneko.toneko.neoforge.items.ToNekoItems.CHRISTMAS_HAT_HOLDER;
 import static org.cneko.toneko.neoforge.items.ToNekoItems.NEKO_PAWS_HOLDER;
 import static org.cneko.toneko.neoforge.items.ToNekoItems.NEKO_TAIL_HOLDER;
+import static org.cneko.toneko.neoforge.items.ToNekoItems.CHRISTMAS_TAIL_HOLDER;
 
 /**
  * Curios 集成（NeoForge，可选依赖）：把猫娘饰品与丝袜接入 Curios 槽位。
@@ -56,7 +58,9 @@ public final class NekoArmorCurios {
     /** 在 FMLCommonSetupEvent#enqueueWork 中调用（注册表就绪后） */
     public static void init() {
         CuriosApi.registerCurio(NEKO_EARS_HOLDER.get(), new NekoEarsCurio());
+        CuriosApi.registerCurio(CHRISTMAS_HAT_HOLDER.get(), new NekoEarsCurio());
         CuriosApi.registerCurio(NEKO_TAIL_HOLDER.get(), new NekoTailCurio());
+        CuriosApi.registerCurio(CHRISTMAS_TAIL_HOLDER.get(), new NekoTailCurio());
         CuriosApi.registerCurio(NEKO_PAWS_HOLDER.get(), new NekoPawsCurio());
         LegwearCurio legwear = new LegwearCurio();
         CuriosApi.registerCurio(LEGWEAR_PANTYHOSE_40D_HOLDER.get(), legwear);

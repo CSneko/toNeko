@@ -19,6 +19,8 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.item.ItemStack;
 import org.cneko.toneko.common.mod.blocks.TeaTableBlockEntity;
+import org.cneko.toneko.common.mod.christmas.ChristmasEvent;
+import org.cneko.toneko.common.mod.entities.ChristmasNekoEntity;
 import org.cneko.toneko.common.mod.entities.INeko;
 import org.cneko.toneko.common.mod.entities.NekoEntity;
 import org.cneko.toneko.common.mod.entities.boss.mouflet.MoufletNekoBoss;
@@ -117,6 +119,10 @@ public class CommonPlayerInteractionEvent {
 
     public static InteractionResult useEntity(Player player, Level world, InteractionHand hand,
                                               Entity entity, EntityHitResult hitResult) {
+        // Let vanilla send the interaction packet. On the server, bypass regular companion actions.
+        if (entity instanceof ChristmasNekoEntity) return InteractionResult.PASS;
+        if (hand == InteractionHand.MAIN_HAND && player instanceof ServerPlayer giver && entity instanceof NekoEntity neko
+                && ChristmasEvent.shareCookie(giver, neko)) return InteractionResult.SUCCESS;
         if (world instanceof ServerLevel server && hand == InteractionHand.MAIN_HAND
                 && player.getMainHandItem().isEmpty() && TeaTableBlockEntity.tryTapGuest(server, player, entity)) {
             return InteractionResult.SUCCESS;

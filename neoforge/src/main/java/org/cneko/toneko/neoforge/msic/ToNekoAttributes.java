@@ -5,6 +5,7 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
 import net.neoforged.neoforge.event.entity.EntityAttributeModificationEvent;
 import org.cneko.toneko.common.mod.entities.AdventurerNeko;
+import org.cneko.toneko.common.mod.entities.ChristmasNekoEntity;
 import org.cneko.toneko.common.mod.entities.CrystalNekoEntity;
 import org.cneko.toneko.common.mod.entities.FightingNekoEntity;
 import org.cneko.toneko.common.mod.entities.GhostNekoEntity;
@@ -33,6 +34,7 @@ public class ToNekoAttributes {
     public static void registerAttributes(EntityAttributeCreationEvent event){
         event.put(ToNekoEntities.MUSHROOM_GIRL_HOLDER.get(), MushroomGirlEntity.createMushroomAttributes().build());
         event.put(ToNekoEntities.ADVENTURER_NEKO_HOLDER.get(), AdventurerNeko.createAdventurerNekoAttributes().build());
+        event.put(ToNekoEntities.CHRISTMAS_NEKO_HOLDER.get(), ChristmasNekoEntity.createNekoAttributes().build());
         event.put(ToNekoEntities.CRYSTAL_NEKO_HOLDER.get(), CrystalNekoEntity.createNekoAttributes().build());
         event.put(ToNekoEntities.GHOST_NEKO_HOLDER.get(), GhostNekoEntity.createGhostNekoAttributes().build());
         event.put(ToNekoEntities.FIGHTING_NEKO_HOLDER.get(), FightingNekoEntity.createFightingNekoAttributes().build());

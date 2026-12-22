@@ -1,0 +1,9 @@
+{
+  "model": {
+    "type": "minecraft:composite",
+    "models": [
+      { "type": "minecraft:model", "model": "toneko:item/neko_bell" },
+      { "type": "minecraft:model", "model": "toneko:item/christmas_bell_ribbon" }
+    ]
+  }
+}

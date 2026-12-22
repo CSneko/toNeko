@@ -22,6 +22,7 @@ import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import org.cneko.toneko.common.mod.entities.ChristmasNekoEntity;
 import org.cneko.toneko.common.mod.entities.NekoEntity;
 import org.cneko.toneko.common.mod.entities.SeatEntity;
 
@@ -94,6 +95,14 @@ public class TeaTableBlockEntity extends BlockEntity {
         }
     }
 
+    public void playChristmasSong(ServerLevel level, Player player, boolean automatic) {
+        if (party != null && player.getVehicle() instanceof SeatEntity seat && party.includes(seat)) {
+            party.play(level, worldPosition, automatic);
+        } else if (!automatic) {
+            player.sendOverlayMessage(Component.translatable("item.toneko.christmas_bell.song"));
+        }
+    }
+
     public boolean inviteNeko(ServerLevel level, Player player) {
         List<SeatEntity> seats = findSeats(level, worldPosition);
         if (!(player.getVehicle() instanceof SeatEntity ownSeat)
@@ -130,6 +139,16 @@ public class TeaTableBlockEntity extends BlockEntity {
         }
         player.sendOverlayMessage(Component.translatable(MESSAGE + "no_guest"));
         return false;
+    }
+
+    /** Holly can join the player without being owned or displacing another guest. */
+    public void seatVisitor(ServerLevel level, ChristmasNekoEntity guest) {
+        var seats = findSeats(level, worldPosition);
+        if (seats.size() >= 2 || guest.isPassenger()) return;
+        Direction side = getBlockState().getValue(TeaTableBlock.FACING).getClockWise();
+        if (!seatNeko(level, guest, side, seats) && !seatNeko(level, guest, side.getOpposite(), seats)) return;
+        TeaParty party = TeaParty.findOrStart(level, this);
+        if (party != null) party.remember(level, guest);
     }
 
     private boolean seatNeko(ServerLevel level, NekoEntity neko, Direction side, List<SeatEntity> seats) {

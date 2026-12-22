@@ -9,6 +9,7 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.monster.Monster;
 import org.cneko.toneko.common.mod.blocks.TeaTableBlockEntity;
+import org.cneko.toneko.common.mod.christmas.ChristmasEvent;
 import org.cneko.toneko.common.mod.entities.NekoEntity;
 import org.cneko.toneko.common.mod.entities.SeatEntity;
 
@@ -74,7 +75,9 @@ public final class SettlementEvents {
         if (Settlement.activity(level.getOverworldClockTime()) != Settlement.Activity.TEA
                 || !(player.getVehicle() instanceof SeatEntity seat)) return;
         var v = SettlementData.get(level).nearby(player.blockPosition());
-        if (v != null && v.active() && seat.isAtTeaTable(v.center)) {
+        boolean atCenter = v != null && v.active() && seat.isAtTeaTable(v.center);
+        if (seat.isTeaSeat()) ChristmasEvent.tea(player, atCenter);
+        if (atCenter) {
             refresh(level, v);
             checkTea(level, v);
         }
