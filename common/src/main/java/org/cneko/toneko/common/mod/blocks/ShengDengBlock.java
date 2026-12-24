@@ -11,6 +11,9 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.*;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import org.jetbrains.annotations.Nullable;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
@@ -118,6 +121,21 @@ public class ShengDengBlock extends Block {
         return CELL_HEIGHT_PX[state.getValue(STACK)];
     }
 
+    @Override
+    protected ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state, boolean includeData) {
+        // Match whole-column drops, without invoking the destructive removal path.
+        int total = countInCell(state);
+        for (int dy : new int[]{-1, 1}) {
+            BlockPos cursor = pos.offset(0, dy, 0);
+            BlockState next;
+            while ((next = level.getBlockState(cursor)).is(this)) {
+                total += countInCell(next);
+                cursor = cursor.offset(0, dy, 0);
+            }
+        }
+        return ShengDengItem.createStackedItem(total);
+    }
+
     /** 统计上方所有格子里的张数总和 */
     public static int countStoolsAbove(Level level, BlockPos pos) {
         int count = 0;
@@ -145,49 +163,74 @@ public class ShengDengBlock extends Block {
      */
     public static boolean insertStools(Level level, BlockPos base, int n, DyeColor color, BlockState placeState) {
         if (level.isClientSide()) return false;
+        return insertStools(level, base, n, color, placeState, null);
+    }
+
+    public static boolean insertStools(Level level, BlockPos base, int n, DyeColor color,
+                                       BlockState placeState, @Nullable Player player) {
         if (n <= 0) return false;
-
-        // 找柱顶
-        BlockPos top = base;
-        BlockState topState = level.getBlockState(top);
-        boolean isExisting = topState.getBlock() instanceof ShengDengBlock;
-        if (isExisting) {
-            top = findColumnTop(level, base);
-            topState = level.getBlockState(top);
-        }
-
-        // 计算顶格还能塞几张
-        int remaining = n;
-        int putInTop = 0;
-        if (isExisting) {
-            putInTop = Math.min(CELL_MAX - countInCell(topState), remaining);
-            remaining -= putInTop;
-        }
-
-        // 第一个要放置的格子：已有柱 = 顶格上方；新柱 = base 格本身
-        BlockPos firstCell = isExisting ? top.above() : top;
-
-        // 空间检查
-        int needCells = (remaining + CELL_MAX - 1) / CELL_MAX;
-        BlockPos cursor = firstCell;
-        for (int i = 0; i < needCells; i++) {
-            if (!level.getBlockState(cursor).canBeReplaced()) return false;
+        BlockPos cursor = level.getBlockState(base).getBlock() instanceof ShengDengBlock
+                ? findColumnTop(level, base) : base;
+        BlockState top = level.getBlockState(cursor);
+        boolean existing = top.getBlock() instanceof ShengDengBlock;
+        if (existing && countInCell(top) == CELL_MAX) {
             cursor = cursor.above();
+            existing = false;
         }
 
-        // 执行放置
-        if (putInTop > 0) {
-            level.setBlock(top, topState.setValue(STACK, topState.getValue(STACK) + putInTop), Block.UPDATE_ALL);
-            n -= putInTop;
-        }
-        cursor = firstCell;
+        // Validate the entire resulting column before changing even the first cell.
+        Map<BlockPos, BlockState> before = new LinkedHashMap<>();
+        Map<BlockPos, BlockState> after = new LinkedHashMap<>();
+        CollisionContext collision = CollisionContext.placementContext(player);
         while (n > 0) {
-            int chunk = Math.min(CELL_MAX, n);
-            level.setBlock(cursor, placeState.setValue(STACK, chunk - 1).setValue(COLOR, color), Block.UPDATE_ALL);
-            n -= chunk;
+            if (!level.isInWorldBounds(cursor) || !level.getWorldBorder().isWithinBounds(cursor)
+                    || (player != null && !level.mayInteract(player, cursor))) return false;
+            BlockState old = level.getBlockState(cursor);
+            if (!existing && !old.canBeReplaced()) return false;
+            int filled = existing ? countInCell(old) : 0;
+            int added = Math.min(CELL_MAX - filled, n);
+            BlockState next = (existing ? old : placeState.setValue(COLOR, color))
+                    .setValue(STACK, filled + added - 1);
+            if (!next.canSurvive(level, cursor) || !level.isUnobstructed(next, cursor, collision)) return false;
+            before.put(cursor, old);
+            after.put(cursor, next);
+            n -= added;
             cursor = cursor.above();
+            existing = false;
+        }
+
+        List<BlockPos> written = new ArrayList<>();
+        for (var entry : after.entrySet()) {
+            BlockPos pos = entry.getKey();
+            if (level.getBlockState(pos) != before.get(pos)
+                    || !level.setBlock(pos, entry.getValue(), Block.UPDATE_ALL)) {
+                // Removing a newly placed cell normally drops the whole column.
+                for (int i = written.size() - 1; i >= 0; i--) {
+                    BlockPos undo = written.get(i);
+                    boolean guard = INTERNAL_REMOVAL.add(undo);
+                    try {
+                        level.setBlock(undo, before.get(undo), Block.UPDATE_ALL);
+                    } finally {
+                        if (guard) INTERNAL_REMOVAL.remove(undo);
+                    }
+                }
+                return false;
+            }
+            written.add(pos);
         }
         return true;
+    }
+
+    public static InteractionResult stackOnColumn(Level level, BlockPos pos, BlockState state,
+                                                   ItemStack stack, @Nullable Player player) {
+        if (level.isClientSide()) return InteractionResult.SUCCESS;
+        if (!insertStools(level, pos, ShengDengItem.getStackCount(stack), state.getValue(COLOR), state, player)) {
+            if (player != null) player.sendOverlayMessage(Component.translatable("item.toneko.sheng_deng.no_space"));
+            return InteractionResult.FAIL;
+        }
+        level.playSound(null, pos, SoundEvents.BAMBOO_WOOD_PLACE, SoundSource.BLOCKS, 0.7f, 1.5f);
+        stack.consume(1, player);
+        return InteractionResult.SUCCESS;
     }
 
     /** 该格所在柱子的总高度（格）：从柱底到该格顶面，用于判定"凳子有多高" */
@@ -627,17 +670,7 @@ public class ShengDengBlock extends Block {
         // 省凳 → 整叠塞进柱子
         if (stack.getItem() instanceof BlockItem blockItem
                 && blockItem.getBlock() instanceof ShengDengBlock) {
-            int toPlace = ShengDengItem.getStackCount(stack);
-            DyeColor color = state.getValue(COLOR);
-            if (insertStools(level, pos, toPlace, color, state)) {
-                level.playSound(null, pos, SoundEvents.BAMBOO_WOOD_PLACE,
-                        SoundSource.BLOCKS, 0.7f, 1.5f);
-                if (!player.isCreative()) stack.shrink(1);
-                return InteractionResult.SUCCESS;
-            } else {
-                player.sendOverlayMessage(Component.translatable("item.toneko.sheng_deng.no_space"));
-                return InteractionResult.FAIL;
-            }
+            return stackOnColumn(level, pos, state, stack, player);
         }
 
         // 手持任意其他物品：右键坐，潜行右键拔

@@ -17,6 +17,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
+import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -35,6 +36,27 @@ public class ShengDengItem extends BlockItem {
 
     public ShengDengItem(Block block, Properties properties) {
         super(block, properties);
+    }
+
+    @Override
+    public InteractionResult useOn(UseOnContext context) {
+        // Some automation invokes the item directly, bypassing Block.useItemOn.
+        Level level = context.getLevel();
+        BlockPos pos = context.getClickedPos();
+        BlockState state = level.getBlockState(pos);
+        if (state.is(getBlock())) {
+            return ShengDengBlock.stackOnColumn(level, pos, state, context.getItemInHand(), context.getPlayer());
+        }
+        return super.useOn(context);
+    }
+
+    @Override
+    protected boolean placeBlock(BlockPlaceContext context, BlockState state) {
+        // BlockItem.place still owns placement events, sound and consumption.
+        int count = getStackCount(context.getItemInHand());
+        if (count == 1) return super.placeBlock(context, state);
+        return ShengDengBlock.insertStools(context.getLevel(), context.getClickedPos(), count,
+                state.getValue(ShengDengBlock.COLOR), state, context.getPlayer());
     }
 
     // ==================== 叠放数量 NBT ====================
