@@ -11,10 +11,13 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-// Create skips identical block items before dispatching right-click. Let the
+// Create and Create Fly skip identical block items before dispatching right-click. Let the
 // normal interaction handle capacity, permissions and consumption exactly once.
 @Pseudo
-@Mixin(targets = "com.simibubi.create.content.kinetics.deployer.DeployerHandler", remap = false)
+@Mixin(targets = {
+        "com.simibubi.create.content.kinetics.deployer.DeployerHandler",
+        "com.zurrtum.create.content.kinetics.deployer.DeployerHandler"
+}, remap = false)
 public abstract class ShengDengDeployerMixin {
     @Inject(method = "shouldActivate(Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/core/Direction;)Z",
             at = @At("HEAD"), cancellable = true, require = 0, remap = false)
