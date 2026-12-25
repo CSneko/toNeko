@@ -15,4 +15,4 @@
 | 空手坐下、潜行拔凳、染色 | 既有交互正常 |
 
 如有匹配当前 MC 版本的 Create，记录版本及加载器。使用右键模式的机械手对准同一格，依次供给七件单张，确认结果为 6+1。再供给一件 8 张，确认变为 6+6+3。封顶后尝试超过剩余容量，确认不扣件。用普通石头对准已有石头，确认原有跳过行为不变。
-可选 Mixin 仅适配 DeployerHandler.shouldActivate(ItemStack, Level, BlockPos, Direction) 这一签名。
+可选 Mixin 同时适配原版 Create（`com.simibubi.create`）与 Create Fly（`com.zurrtum.create`）中 `DeployerHandler.shouldActivate(ItemStack, Level, BlockPos, Direction)` 这一签名；其他签名不在兼容范围内。
