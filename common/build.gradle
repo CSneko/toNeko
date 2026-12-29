@@ -126,3 +126,12 @@ tasks.register('christmasTest', JavaExec) {
     doFirst { workingDir.mkdirs() }
 }
 tasks.named('check') { dependsOn 'christmasTest' }
+
+tasks.register('mailTest', JavaExec) {
+    dependsOn worldgenTestClasses
+    classpath = sourceSets.worldgenTest.runtimeClasspath
+    mainClass = 'org.cneko.toneko.common.mod.mail.MailLogicTest'
+    workingDir layout.buildDirectory.dir('mailTest').get().asFile
+    doFirst { workingDir.mkdirs() }
+}
+tasks.named('check') { dependsOn 'mailTest' }

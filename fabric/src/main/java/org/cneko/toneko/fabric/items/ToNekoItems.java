@@ -1,6 +1,7 @@
 package org.cneko.toneko.fabric.items;
 
 import org.cneko.toneko.common.mod.util.NekoIds;
+import org.cneko.toneko.common.mod.blocks.PostStationBlock;
 import org.cneko.toneko.common.mod.blocks.TeaTableBlock;
 import net.fabricmc.fabric.api.creativetab.v1.FabricCreativeModeTab;
 import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
@@ -101,6 +102,8 @@ public class ToNekoItems {
         SHENG_DENG_ITEM = new ShengDengItem(ToNekoBlocks.SHENG_DENG, NekoIds.itemProps(ShengDengItem.ID));
         LEGWEAR_WORKBENCH_ITEM = new BlockItem(ToNekoBlocks.LEGWEAR_WORKBENCH, NekoIds.itemProps("legwear_workbench"));
         TEA_TABLE_ITEM = new TeaTableItem(ToNekoBlocks.TEA_TABLE, NekoIds.itemProps(TeaTableBlock.ID));
+        POST_STATION_ITEM = new BlockItem(ToNekoBlocks.POST_STATION, NekoIds.itemProps(PostStationBlock.ID));
+        LETTER = new LetterItem(NekoIds.itemProps(LetterItem.ID).stacksTo(1));
         CLOTHESLINE_ITEM = new BlockItem(ToNekoBlocks.CLOTHESLINE, NekoIds.itemProps("clothesline"));
         SPOILED_WATER_BUCKET = new SpoiledWaterBucketItem();
         SPOILED_WATER_BOTTLE = new SpoiledWaterBottleItem();
@@ -159,6 +162,8 @@ public class ToNekoItems {
         Registry.register(BuiltInRegistries.ITEM, toNekoLoc("sheng_deng"), SHENG_DENG_ITEM);
         Registry.register(BuiltInRegistries.ITEM, toNekoLoc("legwear_workbench"), LEGWEAR_WORKBENCH_ITEM);
         Registry.register(BuiltInRegistries.ITEM, toNekoLoc(TeaTableBlock.ID), TEA_TABLE_ITEM);
+        Registry.register(BuiltInRegistries.ITEM, toNekoLoc(PostStationBlock.ID), POST_STATION_ITEM);
+        Registry.register(BuiltInRegistries.ITEM, toNekoLoc(LetterItem.ID), LETTER);
         Registry.register(BuiltInRegistries.ITEM, toNekoLoc("clothesline"), CLOTHESLINE_ITEM);
         Registry.register(BuiltInRegistries.ITEM, toNekoLoc(SpoiledWaterBucketItem.ID), SPOILED_WATER_BUCKET);
         Registry.register(BuiltInRegistries.ITEM, toNekoLoc(SpoiledWaterBottleItem.ID), SPOILED_WATER_BOTTLE);
@@ -254,6 +259,8 @@ public class ToNekoItems {
             content.accept(LEGWEAR_WORKBENCH_ITEM);
             content.accept(CLOTHESLINE_ITEM);
             content.accept(TEA_TABLE_ITEM);
+            content.accept(POST_STATION_ITEM);
+            content.accept(LETTER);
             content.accept(SPOILED_WATER_BUCKET);
             content.accept(SPOILED_WATER_BOTTLE);
             content.accept(SPOILED_WATER_SPLASH);

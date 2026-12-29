@@ -1,0 +1,15 @@
+name = "toneko"
+main = "src/index.js"
+compatibility_date = "2024-02-19"
+keep_vars = true
+
+# Existing APIKEY / BASEURL environment variables are kept on Cloudflare Dashboard (keep_vars = true).
+# Do NOT commit plaintext secrets into this file.
+
+[[d1_databases]]
+binding = "MAIL_DB"
+database_name = "toneko-mail"
+database_id = "d9c7f981-33a0-4630-a314-b9983f1bae38"
+
+[ai]
+binding = "AI"

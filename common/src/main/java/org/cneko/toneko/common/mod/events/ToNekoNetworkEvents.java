@@ -34,6 +34,8 @@ import org.cneko.toneko.common.mod.abilities.PounceHandler;
 import org.cneko.toneko.common.mod.api.EntityPoseManager;
 import org.cneko.toneko.common.mod.api.StompSessionManager;
 import org.cneko.toneko.common.mod.entities.ChristmasNekoEntity;
+import org.cneko.toneko.common.mod.entities.CourierNekoEntity;
+import org.cneko.toneko.common.mod.mail.MailService;
 import org.cneko.toneko.common.mod.entities.CrystalNekoEntity;
 import org.cneko.toneko.common.mod.entities.INeko;
 import org.cneko.toneko.common.mod.genetics.api.IGeneticEntity;
@@ -64,6 +66,10 @@ public class ToNekoNetworkEvents {
     public static void init(){
         ServerPlayNetworking.registerGlobalReceiver(SettlementActionPayload.ID, (payload, context) ->
                 context.server().execute(() -> SettlementMenu.handle(context.player(), payload)));
+        ServerPlayNetworking.registerGlobalReceiver(MailSendPayload.ID, (payload, context) ->
+                context.server().execute(() -> MailService.handleSend(context.player(), payload)));
+        ServerPlayNetworking.registerGlobalReceiver(MailActionPayload.ID, (payload, context) ->
+                context.server().execute(() -> MailService.handleAction(context.player(), payload)));
         ServerPlayNetworking.registerGlobalReceiver(QuirkQueryPayload.ID, ToNekoNetworkEvents::onQuirkQueryNetWorking);
         ServerPlayNetworking.registerGlobalReceiver(GiftItemPayload.ID, ToNekoNetworkEvents::onGiftItem);
         ServerPlayNetworking.registerGlobalReceiver(FollowOwnerPayload.ID, ToNekoNetworkEvents::onFollowOwner);
@@ -699,7 +705,8 @@ public class ToNekoNetworkEvents {
 
     public static @Nullable NekoEntity findNearbyNekoByUuid(ServerPlayer player, UUID targetUuid,double range) {
         Entity entity = findNearbyEntityByUuid(player,targetUuid,range);
-        if (entity instanceof NekoEntity nekoEntity && !(entity instanceof ChristmasNekoEntity)){
+        if (entity instanceof NekoEntity nekoEntity && !(entity instanceof ChristmasNekoEntity)
+                && !(entity instanceof CourierNekoEntity)){
             return nekoEntity;
         }else {
             return null;

@@ -10,6 +10,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.DyedItemColor;
 import org.cneko.toneko.common.mod.codecs.CountCodecs;
 import org.cneko.toneko.common.mod.codecs.Scent;
+import org.cneko.toneko.common.mod.mail.MailRecord;
 
 import static org.cneko.toneko.common.Bootstrap.MODID;
 
@@ -123,6 +124,16 @@ public class ToNekoComponents {
             DataComponentType.<ItemStack>builder()
                     .persistent(ItemStack.OPTIONAL_CODEC)
                     .networkSynchronized(ItemStack.OPTIONAL_STREAM_CODEC)
+                    .build()
+    );
+
+    // 猫猫信件内容（networkSynchronized 必配，否则回包被静默丢弃）
+    public static final DataComponentType<MailRecord> LETTER_CONTENT = Registry.register(
+            BuiltInRegistries.DATA_COMPONENT_TYPE,
+            Identifier.fromNamespaceAndPath(MODID, "letter_content"),
+            DataComponentType.<MailRecord>builder()
+                    .persistent(MailRecord.CODEC)
+                    .networkSynchronized(MailRecord.STREAM_CODEC)
                     .build()
     );
 }

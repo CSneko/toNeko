@@ -8,6 +8,10 @@ public class ToNekoPackets {
         // 注册网络数据包
         PayloadTypeRegistry.clientboundPlay().register(SettlementViewPayload.ID, SettlementViewPayload.CODEC);
         PayloadTypeRegistry.serverboundPlay().register(SettlementActionPayload.ID, SettlementActionPayload.CODEC);
+        PayloadTypeRegistry.clientboundPlay().register(PostStationViewPayload.ID, PostStationViewPayload.CODEC);
+        PayloadTypeRegistry.clientboundPlay().register(MailResultPayload.ID, MailResultPayload.CODEC);
+        PayloadTypeRegistry.serverboundPlay().register(MailSendPayload.ID, MailSendPayload.CODEC);
+        PayloadTypeRegistry.serverboundPlay().register(MailActionPayload.ID, MailActionPayload.CODEC);
         PayloadTypeRegistry.clientboundPlay().register(EntityPosePayload.ID, EntityPosePayload.CODEC);
         PayloadTypeRegistry.clientboundPlay().register(QuirkQueryPayload.ID, QuirkQueryPayload.CODEC);
         PayloadTypeRegistry.serverboundPlay().register(QuirkQueryPayload.ID, QuirkQueryPayload.CODEC);

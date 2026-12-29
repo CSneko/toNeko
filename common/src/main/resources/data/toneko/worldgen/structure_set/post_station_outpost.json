@@ -1,0 +1,14 @@
+{
+  "structures": [
+    {
+      "structure": "toneko:post_station_outpost",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 38,
+    "separation": 16,
+    "salt": 51928374
+  }
+}

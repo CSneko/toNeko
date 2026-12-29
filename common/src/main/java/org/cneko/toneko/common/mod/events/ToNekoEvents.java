@@ -53,6 +53,7 @@ import org.cneko.toneko.common.mod.items.NekoEnergyBurstItem;
 import org.cneko.toneko.common.mod.items.NineLivesCharmItem;
 import org.cneko.toneko.common.mod.items.GuideBookItem;
 import org.cneko.toneko.common.mod.items.ToNekoItems;
+import org.cneko.toneko.common.mod.mail.MailService;
 import org.cneko.toneko.common.mod.misc.Messaging;
 import org.cneko.toneko.common.mod.quirks.ModQuirk;
 import org.cneko.toneko.common.mod.util.EntityUtil;
@@ -192,6 +193,7 @@ public class ToNekoEvents {
 
         INeko nekoPlayer = (INeko) player;
         giveGuideBookOnJoin(player, nekoPlayer);
+        MailService.onPlayerJoin(player);
 
         if(((INeko) player).isNeko()){
             // 修复quirks

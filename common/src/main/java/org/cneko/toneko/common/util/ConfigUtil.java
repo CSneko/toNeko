@@ -291,6 +291,25 @@ public class ConfigUtil {
             .addFloat("legwear.clothesline.air_scent_decay_per_second", 0.02f, null,
                     "干燥自然散味速率（每秒降的气味）",
                     "Natural scent decay rate (scent per second, when dry)")
+            // ===== 邮递猫娘社交扩展 =====
+            .addBoolean("mail.enable", true, null,
+                    "启用猫猫邮递站与邮递猫娘送信功能",
+                    "Enable Post Station and Courier Neko mail system")
+            .addBoolean("mail.global.enable", true, null,
+                    "允许向全局随机池寄信与拉取跨服信件（仅纯文本，多人服由服务端配置决定）",
+                    "Allow sending/pulling global random letters (text-only; controlled by server config in multiplayer)")
+            .addString("mail.global.api_url", "https://api.toneko.cneko.org", null,
+                    "全局邮局 API 基础地址",
+                    "Base URL for the global mail API")
+            .addString("mail.global.pull_interval_minutes", "20", null,
+                    "每位在线玩家尝试拉取全局信件的最小间隔（分钟）",
+                    "Minimum interval (minutes) between global mail pull attempts per online player")
+            .addString("mail.global.pull_chance", "0.5", null,
+                    "满足间隔时拉取全局信件的概率（0~1）",
+                    "Probability (0~1) to pull a global letter once the interval elapses")
+            .addBoolean("mail.global.cross_language", false, null,
+                    "是否允许接收不同语言的全局随机信件",
+                    "Whether to allow receiving global random letters written in other languages")
             .build();
     public static JsonConfiguration CONFIG = CONFIG_BUILDER.createConfig();
 
@@ -835,6 +854,34 @@ public class ConfigUtil {
     }
     public static float getLoliHeadCustomZScale() {
         return CONFIG.getFloatOr("lolihead.custom_head_scale.zScale", 0f);
+    }
+
+    // ===== 邮递猫娘配置访问方法 =====
+    public static boolean isMailEnabled() {
+        return CONFIG.getBooleanOr("mail.enable", true);
+    }
+    public static boolean isMailGlobalEnabled() {
+        return isMailEnabled() && CONFIG.getBooleanOr("mail.global.enable", true);
+    }
+    public static String getMailGlobalApiUrl() {
+        return CONFIG.getStringOr("mail.global.api_url", "https://api.toneko.cneko.org");
+    }
+    public static int getMailGlobalPullIntervalMinutes() {
+        try {
+            return Math.max(1, Integer.parseInt(CONFIG.getStringOr("mail.global.pull_interval_minutes", "20")));
+        } catch (NumberFormatException e) {
+            return 20;
+        }
+    }
+    public static double getMailGlobalPullChance() {
+        try {
+            return Math.max(0.0, Math.min(1.0, Double.parseDouble(CONFIG.getStringOr("mail.global.pull_chance", "0.5"))));
+        } catch (NumberFormatException e) {
+            return 0.5;
+        }
+    }
+    public static boolean isMailCrossLanguage() {
+        return CONFIG.getBooleanOr("mail.global.cross_language", false);
     }
 
     // ===== Migration & sync =====

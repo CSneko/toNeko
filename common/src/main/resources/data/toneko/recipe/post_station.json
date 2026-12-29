@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "decorations",
+  "pattern": [
+    "DLD",
+    "IPI",
+    " W "
+  ],
+  "key": {
+    "D": "minecraft:red_dye",
+    "L": "minecraft:paper",
+    "I": "minecraft:iron_ingot",
+    "P": "#minecraft:planks",
+    "W": "#minecraft:wooden_fences"
+  },
+  "result": {
+    "id": "toneko:post_station",
+    "count": 1
+  }
+}

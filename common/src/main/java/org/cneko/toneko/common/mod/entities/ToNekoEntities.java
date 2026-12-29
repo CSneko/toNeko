@@ -23,6 +23,8 @@ public class ToNekoEntities {
     public static EntityType<AdventurerNeko> ADVENTURER_NEKO;
     public static final Identifier CHRISTMAS_NEKO_ID = toNekoLoc("christmas_neko");
     public static EntityType<ChristmasNekoEntity> CHRISTMAS_NEKO;
+    public static final Identifier COURIER_NEKO_ID = toNekoLoc("courier_neko");
+    public static EntityType<CourierNekoEntity> COURIER_NEKO;
     public static Identifier CRYSTAL_NEKO_ID = toNekoLoc("crystal_neko");
     public static EntityType<CrystalNekoEntity> CRYSTAL_NEKO;
     public static Identifier GHOST_NEKO_ID = toNekoLoc("ghost_neko");
@@ -100,6 +102,12 @@ public class ToNekoEntities {
         return () -> EntityType.Builder.of(ChristmasNekoEntity::new, MobCategory.CREATURE)
                 .sized(0.5f, 1.7f).eyeHeight(1.6f).clientTrackingRange(8)
                 .noSave().noSummon().noLootTable().build(key(CHRISTMAS_NEKO_ID.getPath()));
+    }
+
+    public static Supplier<EntityType<CourierNekoEntity>> getCourierNeko() {
+        return () -> EntityType.Builder.of(CourierNekoEntity::new, MobCategory.CREATURE)
+                .sized(0.5f, 1.7f).eyeHeight(1.6f).clientTrackingRange(8)
+                .build(key(COURIER_NEKO_ID.getPath()));
     }
 
     @ApiStatus.Internal

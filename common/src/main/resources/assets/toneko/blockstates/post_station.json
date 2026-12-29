@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "facing=north,has_mail=false": {
+      "model": "toneko:block/post_station"
+    },
+    "facing=north,has_mail=true": {
+      "model": "toneko:block/post_station_has_mail"
+    },
+    "facing=east,has_mail=false": {
+      "model": "toneko:block/post_station",
+      "y": 90
+    },
+    "facing=east,has_mail=true": {
+      "model": "toneko:block/post_station_has_mail",
+      "y": 90
+    },
+    "facing=south,has_mail=false": {
+      "model": "toneko:block/post_station",
+      "y": 180
+    },
+    "facing=south,has_mail=true": {
+      "model": "toneko:block/post_station_has_mail",
+      "y": 180
+    },
+    "facing=west,has_mail=false": {
+      "model": "toneko:block/post_station",
+      "y": 270
+    },
+    "facing=west,has_mail=true": {
+      "model": "toneko:block/post_station_has_mail",
+      "y": 270
+    }
+  }
+}

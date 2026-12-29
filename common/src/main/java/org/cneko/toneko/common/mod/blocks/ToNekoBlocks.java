@@ -14,4 +14,5 @@ public class ToNekoBlocks {
     public static Block LEGWEAR_WORKBENCH;
     public static Block CLOTHESLINE;
     public static Block TEA_TABLE;
+    public static Block POST_STATION;
 }

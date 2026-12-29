@@ -27,3 +27,8 @@ build/*
 /.claude
 /.idea/
 refer/
+worker-toneko/.dev.vars
+worker-toneko/.wrangler/
+worker-toneko/node_modules/
+.wrangler/
+scripts/__pycache__/

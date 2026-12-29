@@ -33,6 +33,8 @@ public class ToNekoBlocks {
                 new LegwearWorkbenchBlock(NekoIds.blockProps("legwear_workbench").strength(2.5f).sound(SoundType.WOOD)));
         TEA_TABLE = Registry.register(BuiltInRegistries.BLOCK, toNekoLoc(TeaTableBlock.ID),
                 new TeaTableBlock(TeaTableBlock.tableProperties()));
+        POST_STATION = Registry.register(BuiltInRegistries.BLOCK, toNekoLoc(PostStationBlock.ID),
+                new PostStationBlock(PostStationBlock.stationProperties()));
         CLOTHESLINE = Registry.register(BuiltInRegistries.BLOCK, Identifier.fromNamespaceAndPath(MODID, "clothesline"),
                 new ClotheslineBlock(NekoIds.blockProps("clothesline").strength(2.0f).sound(SoundType.WOOD).noOcclusion()));
     }

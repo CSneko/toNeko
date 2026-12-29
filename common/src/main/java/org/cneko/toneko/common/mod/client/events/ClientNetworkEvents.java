@@ -21,6 +21,7 @@ import org.cneko.toneko.common.mod.client.screens.*;
 import org.cneko.toneko.common.mod.client.util.ClientConfig;
 import org.cneko.toneko.common.mod.client.util.ClientPlayerUtil;
 import org.cneko.toneko.common.mod.client.util.ClientTextUtil;
+import org.cneko.toneko.common.mod.items.LetterItem;
 import org.cneko.toneko.common.mod.packets.*;
 import org.cneko.toneko.common.mod.packets.interactives.ChatHistoryResponsePayload;
 import org.cneko.toneko.common.mod.packets.interactives.NekoEntityInteractivePayload;
@@ -35,6 +36,11 @@ public class ClientNetworkEvents {
     public static void init(){
         ClientPlayNetworking.registerGlobalReceiver(SettlementViewPayload.ID, (payload, context) ->
                 context.client().execute(() -> SettlementScreen.receive(payload)));
+        ClientPlayNetworking.registerGlobalReceiver(PostStationViewPayload.ID, (payload, context) ->
+                context.client().execute(() -> PostStationScreen.receiveView(payload)));
+        ClientPlayNetworking.registerGlobalReceiver(MailResultPayload.ID, (payload, context) ->
+                context.client().execute(() -> PostStationScreen.receiveResult(payload)));
+        LetterItem.CLIENT_OPEN_READER = LetterReadScreen::open;
         ClientPlayNetworking.registerGlobalReceiver(EntityPosePayload.ID, (payload, context) -> context.client().execute(() -> setPose(payload,context)));
 
         ClientPlayNetworking.registerGlobalReceiver(QuirkQueryPayload.ID, (payload, context) ->{

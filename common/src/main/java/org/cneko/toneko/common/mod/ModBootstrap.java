@@ -4,6 +4,7 @@ import net.fabricmc.fabric.api.command.v2.ArgumentTypeRegistry;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import org.cneko.toneko.common.mod.settlement.SettlementData;
 import org.cneko.toneko.common.mod.settlement.SettlementEvents;
+import org.cneko.toneko.common.mod.mail.MailService;
 import net.minecraft.commands.synchronization.SingletonArgumentInfo;
 import org.cneko.toneko.common.mod.ai.proactive.NekoProactiveTriggers;
 import org.cneko.toneko.common.mod.ai.actions.NekoActionExecutor;
@@ -32,6 +33,7 @@ public class ModBootstrap {
         BedRestingPlayer.init();
         SettlementEvents.init();
         ServerTickEvents.START_SERVER_TICK.register(SettlementData::tick);
+        ServerTickEvents.START_SERVER_TICK.register(MailService::tickServer);
         SchedulerPoolProvider.INSTANCE = new FabricSchedulerPoolImpl();
         ArgumentTypeRegistry.registerArgumentType(
                 toNekoLoc("neko"),
